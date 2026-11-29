@@ -166,7 +166,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                     <?php endwhile; ?>
                                 </select>
 
-                                <!-- Origem e destino: ao digitar, aparecem sugestões de cidades (mapa-livre.js). -->
+                                <!-- Origem e destino: ao digitar, aparecem sugestões de cidades (openstreetmap.js). -->
                                 <!-- Os campos escondidos guardam a posição da cidade pra calcular os km. -->
                                 <label class="form-label pt-3">Origem</label>
                                 <div class="position-relative">
@@ -441,7 +441,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             verificarAgenda();
         </script>
         <!-- Sugestões de cidades e cálculo dos km (OpenStreetMap) -->
-        <script src="/ValdirTur/assets/js/mapa-livre.js"></script>
+        <script src="/ValdirTur/assets/js/openstreetmap.js"></script>
         <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>

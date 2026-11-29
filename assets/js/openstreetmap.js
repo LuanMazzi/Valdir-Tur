@@ -1,4 +1,4 @@
-// Mapa livre: usa o OpenStreetMap (gratuito, não precisa de chave) pra achar as cidades
+// Mapa livre: usa o OpenStreetMap pra achar as cidades
 // e calcular a distância do fretamento. Funciona nas telas de cadastrar e editar fretamento.
 document.addEventListener('DOMContentLoaded', function () {
     // Liga as sugestões de cidade nos campos de origem e destino

@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-// Cadastro de veículo da frota
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -12,13 +9,11 @@ if (!isset($_SESSION['admin'])) {
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
-// Devolve o que foi digitado no campo, pra não perder tudo se der erro
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
 }
 
-// Deixa a opção escolhida marcada no select
 function selecionado($campo, $opcao)
 {
     return ($_POST[$campo] ?? '') === $opcao ? 'selected' : '';
@@ -26,13 +21,11 @@ function selecionado($campo, $opcao)
 
 $erro = "";
 $mensagem = "";
-// Ônibus de 2 andares tem capacidade e leito separados por andar
 $doisAndares = isset($_POST['doisAndares']);
 if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Veículo cadastrado com sucesso!</div>";
 }
 
-// Quando clica em Salvar: pega os dados do formulário
 if (isset($_POST['salvar'])) {
     $tipoVeiculo             = mysqli_real_escape_string($conexao, $_POST['tipoVeiculo']);
     $nomeIdentificacao       = mysqli_real_escape_string($conexao, $_POST['nomeIdentificacao']);
@@ -49,14 +42,12 @@ if (isset($_POST['salvar'])) {
     $leitoSegundoAndar       = mysqli_real_escape_string($conexao, $_POST['leitoSegundoAndar'] ?? '');
     $status                  = mysqli_real_escape_string($conexao, $_POST['status']);
 
-    // Limpa os campos que não fazem sentido pro tipo de veículo
     if ($doisAndares) {
         $tipoLeito = '';
     } else {
         $capacidadePrimeiroAndar = $capacidadeSegundoAndar = $leitoPrimeiroAndar = $leitoSegundoAndar = '';
     }
 
-    // Upload das fotos e vídeos: só aceita esses formatos
     $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'];
     $nomesMidia = [];
     $diretorio  = __DIR__ . '/../../assets/uploads/';
@@ -74,7 +65,6 @@ if (isset($_POST['salvar'])) {
                 break;
             }
 
-            // Troca caracteres estranhos do nome e coloca a hora na frente, pra nunca repetir nome
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
             $nomeSalvo  = time() . "_" . $posicao . "_" . $nomeSeguro;
             move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo);
@@ -84,7 +74,6 @@ if (isset($_POST['salvar'])) {
 
     $nomeMidia = $nomesMidia ? implode(',', $nomesMidia) : null;
 
-    // Campos vazios vão como NULL no banco
     if ($erro === "") {
         $capacidadePrimeiroAndar = $capacidadePrimeiroAndar === '' ? "NULL" : "'$capacidadePrimeiroAndar'";
         $capacidadeSegundoAndar  = $capacidadeSegundoAndar === '' ? "NULL" : "'$capacidadeSegundoAndar'";
@@ -93,7 +82,6 @@ if (isset($_POST['salvar'])) {
         $leitoSegundoAndar       = $leitoSegundoAndar === '' ? "NULL" : "'$leitoSegundoAndar'";
         $nomeMidia               = $nomeMidia === null ? "NULL" : "'$nomeMidia'";
 
-        // Comando que grava o veículo
         $sql = "INSERT INTO `tbVeiculo` (
             `tipoVeiculo`, `nomeIdentificacao`, `numeracao`, `capacidadeTotal`,
             `capacidadePrimeiroAndar`, `capacidadeSegundoAndar`, `midia`, `descricao`,
@@ -104,7 +92,6 @@ if (isset($_POST['salvar'])) {
             '$tags', '$ano', '$placa', $tipoLeito, $leitoPrimeiroAndar, $leitoSegundoAndar, '$status'
         )";
 
-        // Se a placa já existir, o banco avisa (Duplicate entry)
         try {
             mysqli_query($conexao, $sql);
 
@@ -129,7 +116,6 @@ if (isset($_POST['salvar'])) {
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -194,7 +180,6 @@ if (isset($_POST['salvar'])) {
                                             name="capacidadeTotal" value="<?= valor('capacidadeTotal') ?>" required>
                                     </div>
 
-                                    <!-- Tipo de leito (só pra veículo de 1 andar) -->
                                     <div class="col-auto <?= $doisAndares ? 'd-none' : '' ?>" id="blocoTipoLeito">
                                         <label class="d-block py-2">Tipo de leito</label>
                                         <select class="form-select" name="tipoLeito">
@@ -222,7 +207,6 @@ if (isset($_POST['salvar'])) {
                                 <hr class="my-4">
 
                                 <div class="form-check">
-                                    <!-- Marcou 2 andares: aparecem os campos de cada andar -->
                                     <input class="form-check-input" type="checkbox" name="doisAndares" id="doisAndares"
                                         <?= $doisAndares ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="doisAndares">Veículo de 2 andares</label>
@@ -274,7 +258,6 @@ if (isset($_POST['salvar'])) {
                                 <div class="mb-3">
                                     <label class="form-label pt-2">Tags</label>
                                     <div class="tag-container form-control d-flex flex-wrap align-items-center"
-                                        <!-- Tags (o funcionamento está no script.js) -->
                                         id="tagContainer">
                                         <input type="text" id="tagInput" placeholder="Adicionar tags"
                                             class="border-0 flex-grow-1" style="outline: none; min-width: 120px; background: transparent; color: black;">
@@ -293,14 +276,12 @@ if (isset($_POST['salvar'])) {
         </section>
 
         <script>
-            // Fotos e vídeos: dá pra escolher em várias vezes, e vai juntando tudo numa lista
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
             let arquivosAcumulados = [];
 
             fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
-                    // Não deixa o mesmo arquivo entrar duas vezes
                     const jaExiste = arquivosAcumulados.some(
                         arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
@@ -312,13 +293,11 @@ if (isset($_POST['salvar'])) {
                 atualizarInputEVisualizacao();
             });
 
-            // Tira um arquivo da lista (botão X)
             function removerArquivo(posicao) {
                 arquivosAcumulados.splice(posicao, 1);
                 atualizarInputEVisualizacao();
             }
 
-            // Atualiza o campo de upload com a lista e mostra as prévias
             function atualizarInputEVisualizacao() {
                 const dataTransfer = new DataTransfer();
                 arquivosAcumulados.forEach(arquivo => dataTransfer.items.add(arquivo));
@@ -338,7 +317,6 @@ if (isset($_POST['salvar'])) {
                     botaoRemover.onclick = () => removerArquivo(posicao);
                     card.appendChild(botaoRemover);
 
-                    // Foto mostra a prévia, vídeo mostra um ícone
                     if (arquivo.type.startsWith('image/')) {
                         const imagem = document.createElement('img');
                         imagem.src = URL.createObjectURL(arquivo);
@@ -368,8 +346,6 @@ if (isset($_POST['salvar'])) {
         </script>
 
         <script>
-            // Troca entre os campos de 1 andar e de 2 andares.
-            // Os campos escondidos ficam desativados pra não irem no formulário.
             const checkAndares = document.getElementById('doisAndares');
             const blocoTipoLeito = document.getElementById('blocoTipoLeito');
             const blocoAndares = document.getElementById('blocoAndares');
@@ -385,9 +361,7 @@ if (isset($_POST['salvar'])) {
             checkAndares.addEventListener('change', alternarAndares);
             alternarAndares();
         </script>
-        <!-- Tags e nome do arquivo no upload -->
         <script src="/ValdirTur/assets/js/script.js"></script>
-        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

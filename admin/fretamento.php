@@ -3,33 +3,27 @@ session_start();
 
 // Cadastro de fretamento (orçamento de viagem com um ônibus da frota)
 
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações, banco, agenda dos ônibus e validação de data
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 require_once(__DIR__ . '/../includes/agenda.php');
 require_once(__DIR__ . '/../includes/validar-data.php');
 
-// Devolve o que foi digitado no campo, pra não perder tudo se der erro
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
 }
 
-// Mensagem que aparece em cima do formulário
 $mensagem = "";
 if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Fretamento cadastrado com sucesso!</div>";
 }
 
-// Quando clica em Salvar
 if (isset($_POST['salvar'])) {
-    // Pega os dados do formulário (o escape protege contra SQL injection)
     $idVeiculo              = mysqli_real_escape_string($conexao, $_POST['idVeiculo'] ?? '');
     $idCliente              = mysqli_real_escape_string($conexao, $_POST['idCliente'] ?? '');
     $idFuncionario          = mysqli_real_escape_string($conexao, $_POST['idFuncionario'] ?? '');
@@ -47,7 +41,6 @@ if (isset($_POST['salvar'])) {
     $qtdPassageiros         = mysqli_real_escape_string($conexao, $_POST['qtdPassageiros'] ?? '0');
     $status                 = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Comando que grava o fretamento no banco
     $sql = "INSERT INTO `tbFretamento` (
         `idVeiculo`, `idCliente`, `idFuncionario`, `cidadeOrigem`, `locaisEmbarque`, `dataHoraSaida`,
         `destino`, `dataHoraRetorno`, `valorCombustivel`, `qtdKm`, `valorKm`, `consumoCombustivel`, `preco`, `valorSinal`, `qtdPassageiros`, `status`
@@ -70,7 +63,6 @@ if (isset($_POST['salvar'])) {
         $erro = 'O sinal não pode ser maior que o valor do orçamento.';
     }
 
-    // Deu algum erro: mostra a mensagem. Senão, grava e recarrega a página com aviso de sucesso
     if ($erro !== '') {
         $mensagem = "<div class='alert alert-danger'>" . htmlspecialchars($erro) . "</div>";
     } else {
@@ -85,7 +77,6 @@ if (isset($_POST['salvar'])) {
     }
 }
 
-// Listas pros selects (só registros ativos)
 $resultadoVeiculos = mysqli_query($conexao, "SELECT * FROM tbVeiculo WHERE status = 'Ativo' ORDER BY nomeIdentificacao");
 $resultadoClientes = mysqli_query($conexao, "SELECT * FROM tbCliente WHERE status = 'Ativo' ORDER BY nome, razaoSocial");
 $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHERE status = 'Ativo' ORDER BY nome");
@@ -99,13 +90,11 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral -->
     <?php include(__DIR__ . '/../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
         <section class="container py-5">
             <form method="POST">
-                <!-- Botão pra voltar pra lista de fretamentos -->
                 <button class="botao-voltar" type="button" onclick="window.location.href='listas/fretamentos.php'">
                     <i class="bi bi-signpost-split-fill fs-4"></i>
                 </button>
@@ -118,7 +107,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     <div class="col-lg-8 col-md-12">
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-                                <!-- Cliente (o + abre o cadastro de cliente) -->
                                 <div class="d-flex align-items-center">
                                     <strong><label>Cliente</label></strong>
                                     <a href="cadastro/cliente.php" class="ms-auto text-decoration-none">
@@ -204,7 +192,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <!-- Valores da viagem. Mexer em qualquer um recalcula o orçamento e o combustível -->
                                         <label class="form-label pt-2">Quantidade de Km</label>
                                         <input type="number" class="form-control" name="qtdKm" id="qtdKm" step="0.01" min="0" placeholder="0" oninput="calcularValores()" value="<?= valor('qtdKm') ?>" required>
                                         <small class="text-muted">Calculado automaticamente (ida e volta) ao selecionar origem e destino</small>
@@ -234,7 +221,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                 </div>
                                 <small class="text-muted d-block mt-2" id="infoCombustivel"></small>
 
-                                <!-- Cálculos dos valores da viagem -->
                                 <script>
                                     // Combustível estimado = (km ÷ km por litro) × preço do litro.
                                     // Mostra também quanto isso representa do orçamento.
@@ -309,7 +295,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
         </section>
 
         <script>
-            // Informações do sinal e do saldo
             const campoOrcamento = document.getElementById('gasto');
             const campoSinal = document.getElementById('valorSinal');
             const campoSaida = document.querySelector('[name="dataHoraSaida"]');
@@ -317,7 +302,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             const infoSinal = document.getElementById('infoSinal');
             const avisoSinal = document.getElementById('avisoSinal');
 
-            // Deixa o número no formato de dinheiro, ex: R$ 1.500,00
             function formatarEmReais(valor) {
                 return valor.toLocaleString('pt-BR', {
                     style: 'currency',
@@ -347,7 +331,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 avisoSinal.classList.toggle('d-none', !(campoStatus.value === 'Aprovado' && total > 0 && sinal < total * 0.10));
             }
 
-            // Recalcula sempre que algum desses campos mudar
             [campoOrcamento, campoSinal, campoSaida, campoStatus].forEach(campo => {
                 campo.addEventListener('input', atualizarSinal);
                 campo.addEventListener('change', atualizarSinal);
@@ -395,14 +378,12 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     ' Você ainda pode salvar como orçamento, mas não poderá aprovar enquanto houver conflito.');
             }
 
-            // Faz a consulta da agenda
             function verificarAgenda() {
                 clearTimeout(timerAgenda);
                 const consulta = ++numeroConsulta;
                 respostaAgenda = null;
                 mostrarAvisoAgenda();
 
-                // Precisa ter veículo, saída e retorno preenchidos
                 if (!campoVeiculo.value || !campoSaida.value || !campoRetorno.value) return;
 
                 if (new Date(campoRetorno.value) <= new Date(campoSaida.value)) {
@@ -432,7 +413,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 }, 300);
             }
 
-            // Confere de novo quando mudar o veículo ou as datas
             [campoVeiculo, campoSaida, campoRetorno].forEach(campo => {
                 campo.addEventListener('input', verificarAgenda);
                 campo.addEventListener('change', verificarAgenda);
@@ -440,9 +420,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             campoStatus.addEventListener('change', mostrarAvisoAgenda);
             verificarAgenda();
         </script>
-        <!-- Sugestões de cidades e cálculo dos km (OpenStreetMap) -->
         <script src="/ValdirTur/assets/js/openstreetmap.js"></script>
-        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

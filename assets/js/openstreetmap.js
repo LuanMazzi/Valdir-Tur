@@ -1,7 +1,6 @@
 // Mapa livre: usa o OpenStreetMap pra achar as cidades
 // e calcular a distância do fretamento. Funciona nas telas de cadastrar e editar fretamento.
 document.addEventListener('DOMContentLoaded', function () {
-    // Liga as sugestões de cidade nos campos de origem e destino
     configurarAutocomplete('cidadeOrigem');
     configurarAutocomplete('destino');
 
@@ -14,7 +13,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const latitudeHidden = document.getElementById(idCampo + 'Lat');
         const longitudeHidden = document.getElementById(idCampo + 'Lon');
 
-        // Cria a caixa de sugestões logo abaixo do campo
         const lista = document.createElement('div');
         lista.className = 'list-group position-absolute w-100 shadow-sm';
         lista.style.zIndex = '1000';
@@ -24,7 +22,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let temporizador = null;
 
-        // A cada letra digitada...
         campo.addEventListener('input', function () {
             // Se mudou o texto, a posição antiga não vale mais
             if (latitudeHidden) latitudeHidden.value = '';
@@ -51,7 +48,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 500);
         });
 
-        // Clicou fora do campo: fecha a lista de sugestões
         document.addEventListener('click', function (evento) {
             if (evento.target !== campo) lista.innerHTML = '';
         });
@@ -66,7 +62,6 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(function (resposta) { return resposta.json(); })
             .then(function (resultados) {
                 lista.innerHTML = '';
-                // Cada resultado vira um botão na lista
                 resultados.forEach(function (lugar) {
                     const item = document.createElement('button');
                     item.type = 'button';
@@ -76,7 +71,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     lista.appendChild(item);
                 });
             })
-            // Se a busca falhar, só limpa a lista
             .catch(function () {
                 lista.innerHTML = '';
             });

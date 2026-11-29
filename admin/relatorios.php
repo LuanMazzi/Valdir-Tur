@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-// Relatórios de vendas e fretamentos por período
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -12,14 +9,12 @@ if (!isset($_SESSION['admin'])) {
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 
-// Período: se não escolher nada, vai do dia 1º do mês até hoje
 $dataInicio = trim($_GET['dataInicio'] ?? date('Y-m-01'));
 $dataFim    = trim($_GET['dataFim'] ?? date('Y-m-d'));
 
 $dataInicioRelatorio = mysqli_real_escape_string($conexao, $dataInicio);
 $dataFimRelatorio    = mysqli_real_escape_string($conexao, $dataFim);
 
-// Filtro de status
 $listaStatus = [
     'prontos'    => ['Prontos',    ['Concluído'],                ['Aprovado']],
     'pendentes'  => ['Pendentes',  ['Em andamento'],             ['Orçamento', 'Rascunho']],
@@ -32,7 +27,6 @@ if (!isset($listaStatus[$status])) {
     $status = 'prontos';
 }
 
-// Monta o pedaço do SQL que filtra pelo status
 function filtroStatus($coluna, $lista)
 {
     if ($lista === null) {
@@ -45,7 +39,6 @@ function filtroStatus($coluna, $lista)
 $filtroVenda      = filtroStatus('venda.status', $listaStatus[$status][1]);
 $filtroFretamento = filtroStatus('fretamento.status', $listaStatus[$status][2]);
 
-// Vendas do período, com o nome do cliente
 $sqlVendas = "SELECT
             venda.*,
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial
@@ -56,7 +49,6 @@ $sqlVendas = "SELECT
         ORDER BY venda.dataVenda DESC";
 $resultadoVendas = mysqli_query($conexao, $sqlVendas);
 
-// Fretamentos do período (pela data de saída), com o nome do cliente
 $sqlFretamentos = "SELECT
             fretamento.*,
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial
@@ -67,7 +59,6 @@ $sqlFretamentos = "SELECT
         ORDER BY fretamento.dataHoraSaida DESC";
 $resultadoFretamentos = mysqli_query($conexao, $sqlFretamentos);
 
-// Totais que aparecem nos cards azuis
 $resumoVendas = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(valorRecebido), 0) AS soma FROM tbvenda venda WHERE dataVenda BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroVenda"));
 
 $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(preco), 0) AS soma FROM tbFretamento fretamento WHERE DATE(dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroFretamento"));
@@ -82,7 +73,6 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
 <body class="d-flex flex-nowrap">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- O menu some na impressão -->
     <div class="d-print-none">
         <?php include(__DIR__ . '/../includes/sidebar-admin.php'); ?>
     </div>
@@ -94,7 +84,6 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 <h3><strong>Relatórios</strong></h3>
             </div>
 
-            <!-- Filtros  -->
             <form method="GET" class="d-flex align-items-end gap-2 mt-3 flex-wrap">
                 <div>
                     <label class="form-label mb-1">De</label>
@@ -123,7 +112,6 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 </script>
             </form>
 
-            <!-- Cards com os totais -->
             <div class="row g-4 mt-2 d-print-none">
                 <div class="col-md-6">
                     <div class="card-desenho h-100">
@@ -149,7 +137,6 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 <div class="col-md-12">
                     <div class="card-principal">
                         <div class="card-principal-conteudo">
-                            <!-- Tabela de vendas -->
                             <strong><label>Vendas</label></strong>
                             <table class="table">
                                 <thead>
@@ -193,7 +180,6 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 <div class="col-md-12">
                     <div class="card-principal">
                         <div class="card-principal-conteudo">
-                            <!-- Tabela de fretamentos -->
                             <strong><label>Fretamentos</label></strong>
                             <table class="table">
                                 <thead>

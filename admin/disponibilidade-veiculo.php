@@ -1,9 +1,6 @@
 <?php
-// Essa página não aparece pro usuário. As telas de fretamento chamam ela por JavaScript
-// pra saber, na hora, se o veículo está livre nas datas escolhidas. A resposta é em JSON.
 session_start();
 
-// Só responde pra quem está logado
 if (!isset($_SESSION['admin'])) {
     http_response_code(403);
     exit;
@@ -25,7 +22,6 @@ if (strtotime($saida) !== strtotime($saidaSalva) && dataNoPassado($saida)) {
     exit;
 }
 
-// Confere a agenda do veículo (função em includes/agenda.php)
 $conflito = buscarConflitoAgenda(
     $conexao,
     $_GET['idVeiculo'] ?? 0,

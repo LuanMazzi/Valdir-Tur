@@ -1,9 +1,7 @@
-/* Estilos gerais do site e do painel */
 body {
     margin: 0px;
 }
 
-/* Fonte dos títulos */
 .titulo-personalizado {
     font-family: 'Everista';
     src: url('assets/fonts/Everista.ttf') format('woff2');
@@ -22,7 +20,6 @@ body {
     transform: rotate(90deg);
 }
 
-/* Cards azuis dos relatórios */
 .card-desenho {
     background-color: #0d6efd;
     border: black;
@@ -47,7 +44,6 @@ body {
     font-size: smaller;
 }
 
-/* Campo de busca com a lupa dentro */
 #campo-busca {
     background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="gray" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>');
     background-repeat: no-repeat;
@@ -57,7 +53,6 @@ body {
     border-radius: 10px;
 }
 
-/* Faixa azul do topo das páginas de Frota e Pacotes */
 .card-hero {
     height: 200px;
     width: 100%;
@@ -83,7 +78,6 @@ body {
     border: none;
 }
 
-/* Prévia das fotos no upload */
 .preview-container {
     position: relative;
     display: inline-block;
@@ -127,7 +121,6 @@ body {
     font-family: 'Montserrat', sans-serif;
 }
 
-/* Menu lateral: texto branco no link ativo */
 .nav-pills .link-body-emphasis.active {
     color: #fff !important;
 }
@@ -137,7 +130,6 @@ body.d-flex.flex-nowrap {
     overflow: hidden;
 }
 
-/* Galeria das telas de pacote e veículo (includes/galeria.php) */
 .galeria-palco {
     aspect-ratio: 16 / 9;
     width: 100%;

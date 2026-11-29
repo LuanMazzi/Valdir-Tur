@@ -3,13 +3,11 @@ session_start();
 
 // Edição de um fretamento que já existe
 
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações, banco, agenda dos ônibus e validação de data
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/agenda.php');
@@ -20,9 +18,7 @@ $sucesso = false;
 // Id do fretamento: vem pela URL (?id=) ou pelo formulário ao salvar
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
-// Quando clica em Salvar
 if (isset($_POST['salvar'])) {
-    // Pega os dados do formulário
     $id               = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $idVeiculo        = mysqli_real_escape_string($conexao, $_POST['idVeiculo'] ?? '');
     $idCliente        = mysqli_real_escape_string($conexao, $_POST['idCliente'] ?? '');
@@ -40,7 +36,6 @@ if (isset($_POST['salvar'])) {
     $qtdPassageiros   = mysqli_real_escape_string($conexao, $_POST['qtdPassageiros'] ?? '0');
     $status           = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Comando que atualiza o fretamento no banco
     $sql = "UPDATE `tbFretamento` SET
         `idVeiculo` = '$idVeiculo',
         `idCliente` = '$idCliente',
@@ -71,12 +66,10 @@ if (isset($_POST['salvar'])) {
         $erro = 'A data de saída não pode estar no passado.';
     }
 
-    // O sinal não pode ser maior que o valor total
     if ($erro === '' && (float) $valorSinal > (float) $preco) {
         $erro = 'O sinal não pode ser maior que o valor do orçamento.';
     }
 
-    // Tudo certo: grava no banco
     if ($erro === '') {
         try {
             mysqli_query($conexao, $sql);
@@ -87,7 +80,6 @@ if (isset($_POST['salvar'])) {
     }
 }
 
-// Busca o fretamento pra preencher o formulário
 $idBusca = mysqli_real_escape_string($conexao, $id);
 $sql = "SELECT * FROM tbFretamento WHERE idFretamento = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
@@ -102,7 +94,6 @@ if ($erro !== "") {
 $dataSaidaInput   = $fretamento['dataHoraSaida'] ? date('Y-m-d\TH:i', strtotime($fretamento['dataHoraSaida'])) : '';
 $dataRetornoInput = $fretamento['dataHoraRetorno'] ? date('Y-m-d\TH:i', strtotime($fretamento['dataHoraRetorno'])) : '';
 
-// Listas pros selects (só registros ativos)
 $resultadoVeiculos = mysqli_query($conexao, "SELECT * FROM tbVeiculo WHERE status = 'Ativo' ORDER BY nomeIdentificacao");
 $resultadoClientes = mysqli_query($conexao, "SELECT * FROM tbCliente WHERE status = 'Ativo' ORDER BY nome, razaoSocial");
 $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHERE status = 'Ativo' ORDER BY nome");
@@ -116,7 +107,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -128,7 +118,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 <i class="bi bi-arrow-right-short"></i>
                 <label class="pb-2"><strong>Alterar fretamento (orçamento)</strong></label>
 
-                <!-- Mensagens de sucesso ou erro -->
                 <?php if ($sucesso): ?>
                     <div class="alert alert-success">Edição feita com sucesso!</div>
                 <?php endif; ?>
@@ -136,7 +125,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
-                <!-- Guarda o id escondido pra saber qual fretamento salvar -->
                 <input type="hidden" name="id" value="<?= $fretamento['idFretamento'] ?>">
 
                 <div class="row">
@@ -174,7 +162,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                     <?php endwhile; ?>
                                 </select>
 
-                                <!-- Destino e origem: ao digitar, aparecem sugestões de cidades (openstreetmap.js) -->
                                 <label class="form-label pt-3">Destino</label>
                                 <div class="position-relative">
                                     <input class="form-control" type="text" name="destino" id="destino"
@@ -212,12 +199,10 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                     </div>
                                 </div>
 
-                                <!-- Aqui aparece se o veículo está livre ou ocupado nas datas escolhidas -->
                                 <div id="avisoAgenda" class="d-none"></div>
 
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <!-- Valores da viagem -->
                                         <label class="form-label pt-2">Quantidade de Km</label>
                                         <input type="number" class="form-control" name="qtdKm" id="qtdKm" step="0.01" min="0"
                                             value="<?= htmlspecialchars($fretamento['qtdKm']) ?>" required>
@@ -250,7 +235,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                         value="<?= htmlspecialchars($fretamento['preco']) ?>" required>
                                 </div>
 
-                                <!-- Sinal: entrada que o cliente paga pra garantir a data -->
                                 <label class="form-label pt-2">Sinal (entrada para reservar a data)</label>
                                 <div class="input-group">
                                     <span class="input-group-text">R$</span>
@@ -267,7 +251,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
-                                <!-- Só o status Aprovado reserva o ônibus na agenda -->
                                 <select class="form-select" name="status" id="status" required>
                                     <option value="Orçamento" <?= $fretamento['status'] === 'Orçamento' ? 'selected' : '' ?>>Orçamento</option>
                                     <option value="Aprovado" <?= $fretamento['status'] === 'Aprovado' ? 'selected' : '' ?>>Aprovado</option>
@@ -287,7 +270,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
         </section>
 
         <script>
-            // Informações do sinal e do saldo
             const campoOrcamento = document.getElementById('gasto');
             const campoSinal = document.getElementById('valorSinal');
             const campoSaida = document.querySelector('[name="dataHoraSaida"]');
@@ -295,12 +277,10 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             const infoSinal = document.getElementById('infoSinal');
             const avisoSinal = document.getElementById('avisoSinal');
 
-            // Deixa o número no formato de dinheiro, ex: R$ 1.500,00
             function formatarEmReais(valor) {
                 return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             }
 
-            // Mostra o sinal mínimo sugerido (10% do orçamento) e quanto falta pagar até a véspera da viagem
             function atualizarSinal() {
                 const total = parseFloat(campoOrcamento.value) || 0;
                 const sinal = parseFloat(campoSinal.value) || 0;
@@ -317,18 +297,15 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 }
 
                 infoSinal.textContent = texto;
-                // Aviso amarelo quando está aprovado e o sinal é menor que 10%
                 avisoSinal.classList.toggle('d-none', !(campoStatus.value === 'Aprovado' && total > 0 && sinal < total * 0.10));
             }
 
-            // Recalcula sempre que algum desses campos mudar
             [campoOrcamento, campoSinal, campoSaida, campoStatus].forEach(campo => {
                 campo.addEventListener('input', atualizarSinal);
                 campo.addEventListener('change', atualizarSinal);
             });
             atualizarSinal();
 
-            // Orçamento = km × valor do km
             const campoKm = document.getElementById('qtdKm');
             const campoValorKm = document.getElementById('valorKm');
 
@@ -346,8 +323,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             campoValorKm.addEventListener('input', calcularOrcamento);
         </script>
         <script>
-            // Conferência da agenda do ônibus enquanto edita.
-            // Pergunta pro disponibilidade-veiculo.php se o veículo está livre nas datas.
+            // Conferência da agenda: funciona igual à tela de cadastro (admin/fretamento.php)
             const urlAgenda = '../disponibilidade-veiculo.php';
             const campoVeiculo = document.querySelector('[name="idVeiculo"]');
             const campoRetorno = document.querySelector('[name="dataHoraRetorno"]');
@@ -356,11 +332,8 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             const idDoFretamento = document.querySelector('[name="id"]')?.value || 0;
             let respostaAgenda = null;
             let timerAgenda;
-            // Conta as consultas, pra ignorar respostas antigas que chegarem atrasadas
             let numeroConsulta = 0;
 
-            // Mostra o aviso: verde (livre), vermelho (data no passado ou conflito ao aprovar)
-            // ou amarelo (conflito, mas ainda é só orçamento)
             function mostrarAvisoAgenda() {
                 if (!respostaAgenda) {
                     avisoAgenda.className = 'd-none';
@@ -386,14 +359,12 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     : ' Você ainda pode salvar como orçamento, mas não poderá aprovar enquanto houver conflito.');
             }
 
-            // Faz a consulta da agenda
             function verificarAgenda() {
                 clearTimeout(timerAgenda);
                 const consulta = ++numeroConsulta;
                 respostaAgenda = null;
                 mostrarAvisoAgenda();
 
-                // Precisa ter veículo, saída e retorno preenchidos
                 if (!campoVeiculo.value || !campoSaida.value || !campoRetorno.value) return;
 
                 if (new Date(campoRetorno.value) <= new Date(campoSaida.value)) {
@@ -402,7 +373,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     return;
                 }
 
-                // Espera um pouquinho (300ms) pra não consultar a cada tecla
                 timerAgenda = setTimeout(function () {
                     const parametros = new URLSearchParams({
                         idVeiculo: campoVeiculo.value,
@@ -418,12 +388,10 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                             respostaAgenda = dados;
                             mostrarAvisoAgenda();
                         })
-                        // Se a consulta falhar, tudo bem: o PHP confere de novo na hora de salvar
                         .catch(() => {});
                 }, 300);
             }
 
-            // Confere de novo quando mudar o veículo ou as datas
             [campoVeiculo, campoSaida, campoRetorno].forEach(campo => {
                 campo.addEventListener('input', verificarAgenda);
                 campo.addEventListener('change', verificarAgenda);
@@ -431,9 +399,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             campoStatus.addEventListener('change', mostrarAvisoAgenda);
             verificarAgenda();
         </script>
-        <!-- Sugestões de cidades e cálculo dos km (OpenStreetMap) -->
         <script src="/ValdirTur/assets/js/openstreetmap.js"></script>
-        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

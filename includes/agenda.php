@@ -12,7 +12,6 @@ function buscarConflitoAgenda($conexao, $idVeiculo, $saida, $retorno, $ignorarId
     $inicio = strtotime($saida);
     $fim    = strtotime($retorno);
 
-    // Datas inválidas ou sem veículo: não tem o que conferir
     if (!$inicio || !$fim || $fim <= $inicio || !(int) $idVeiculo) {
         return null;
     }
@@ -38,7 +37,6 @@ function buscarConflitoAgenda($conexao, $idVeiculo, $saida, $retorno, $ignorarId
     return mysqli_fetch_assoc(mysqli_query($conexao, $sql)) ?: null;
 }
 
-// Monta o texto do aviso, ex: "O veículo X já está reservado de ... até ..."
 function mensagemConflitoAgenda($conflito)
 {
     return sprintf(

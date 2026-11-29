@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-// Cadastro de pacote de viagem
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -13,25 +10,21 @@ require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-data.php');
 
-// Devolve o que foi digitado no campo, pra não perder tudo se der erro
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
 }
 
-// Mensagem que aparece em cima do formulário
 $mensagem = "";
 if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Pacote cadastrado com sucesso!</div>";
 }
 
-// Ao salvar: se a saída já passou, nem grava
 if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
     $mensagem = "<div class='alert alert-danger'>A data de saída não pode estar no passado.</div>";
 } elseif (isset($_POST["salvar"])) {
     $diretorio = __DIR__ . '/../../assets/uploads/';
 
-    // Upload das fotos e vídeos: só aceita esses formatos
     $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'];
     $nomesMidia = [];
     if (isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
@@ -46,7 +39,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                 continue;
             }
 
-            // Troca caracteres estranhos do nome e coloca a hora na frente, pra nunca repetir nome
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
             $nomeSalvo  = time() . "_" . $posicao . "_" . $nomeSeguro;
             move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo);
@@ -55,7 +47,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
     }
     $nomeMidia = implode(',', $nomesMidia);
 
-    // Pega os dados do formulário
     $nomePacote       = mysqli_real_escape_string($conexao, $_POST['nomePacote'] ?? '');
     $destino          = mysqli_real_escape_string($conexao, $_POST['destino'] ?? '');
     $locaisEmbarque   = mysqli_real_escape_string($conexao, $_POST['locaisEmbarque'] ?? '');
@@ -71,7 +62,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
     $juros            = (int) ($_POST['juros'] ?? 0);
     $parcelas         = (int) (($_POST['parcelas'] ?? '') !== '' ? $_POST['parcelas'] : 1);
 
-    // Comando que grava o pacote no banco
     $sql = "INSERT INTO `tbpacote` (
         `nomePacote`, `destino`, `locaisEmbarque`, `dataHoraSaida`, `dataHoraRetorno`,
         `preco`, `duracaoViagem`, `descricaoCurta`, `descricaoLonga`, `vagasDisponiveis`, `pacoteParceiro`, `midia`, `status`, `juros`, `qtdParcelas`
@@ -99,7 +89,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -146,7 +135,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                                 <label class="form-label pt-2">Data e Hora de Retorno</label>
                                 <input type="datetime-local" class="form-control" id="dataHoraRetorno" name="dataHoraRetorno" value="<?= valor('dataHoraRetorno') ?>" required>
 
-                                <!-- Calculada sozinha pelas datas -->
                                 <label class="form-label pt-2">Duração Estimada</label>
                                 <div class="input-group">
                                     <input type="text" class="form-control bg-light" id="duracao_display" placeholder="Calculado automaticamente" readonly>
@@ -160,7 +148,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                                     <input type="number" class="form-control" name="preco" id="preco" value="<?= valor('preco') ?>" step="0.01" min="0" placeholder="0,00" required>
                                 </div>
 
-                                <!-- Parcelamento -->
                                 <label class="form-label pt-2">Parcelas</label>
                                 <input type="number" class="form-control" name="parcelas" id="parcelas" value="<?= valor('parcelas') ?>" min="1" placeholder="1">
 
@@ -182,7 +169,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                     </div>
 
                     <div class="col-lg-4 col-md-12">
-                        <!-- Status e parceria (fica fixo do lado ao rolar) -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -222,14 +208,12 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
         </section>
 
         <script>
-            // Fotos e vídeos: dá pra escolher em várias vezes, e vai juntando tudo numa lista
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
             let arquivosAcumulados = [];
 
             fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
-                    // Não deixa o mesmo arquivo entrar duas vezes
                     const jaExiste = arquivosAcumulados.some(
                         arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
@@ -241,13 +225,11 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                 atualizarInputEVisualizacao();
             });
 
-            // Tira um arquivo da lista (botão X)
             function removerArquivo(posicao) {
                 arquivosAcumulados.splice(posicao, 1);
                 atualizarInputEVisualizacao();
             }
 
-            // Atualiza o campo de upload com a lista e mostra as prévias
             function atualizarInputEVisualizacao() {
                 const dataTransfer = new DataTransfer();
                 arquivosAcumulados.forEach(arquivo => dataTransfer.items.add(arquivo));
@@ -267,7 +249,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                     botaoRemover.onclick = () => removerArquivo(posicao);
                     card.appendChild(botaoRemover);
 
-                    // Foto mostra a prévia, vídeo mostra um ícone
                     if (arquivo.type.startsWith('image/')) {
                         const imagem = document.createElement('img');
                         imagem.src = URL.createObjectURL(arquivo);
@@ -297,7 +278,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
         </script>
 
         <script>
-            // Duração da viagem calculada pelas datas de saída e retorno
             const inputSaida = document.getElementById('dataHoraSaida');
             const inputRetorno = document.getElementById('dataHoraRetorno');
             const displayDuracao = document.getElementById('duracao_display');
@@ -334,7 +314,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
 
                         const horasTexto = String(horasTotal).padStart(2, '0');
                         const minutosTexto = String(minutos).padStart(2, '0');
-                        // Valor que vai pro banco, no formato HH:MM:SS
                         valorDuracao.value = `${horasTexto}:${minutosTexto}:00`;
                     }
                 }
@@ -343,7 +322,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
             inputSaida.addEventListener('change', calcularDuracao);
             inputRetorno.addEventListener('change', calcularDuracao);
 
-            // Valor de cada parcela = (preço + juros) ÷ número de parcelas
             const inputPreco = document.getElementById('preco');
             const inputJuros = document.getElementById('juros');
             const inputParcelas = document.getElementById('parcelas');
@@ -372,8 +350,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
             calcularDuracao();
             calcularParcela();
 
-            // Pacote de parceria: se for Sim, pede o nome do parceiro.
-            // O que vai pro banco é o nome do parceiro, ou 'Não'.
             const selectParceria = document.getElementById('selectParceria');
             const qualParceria = document.getElementById('qualParceria');
             const qualParceriaInput = document.getElementById('qualParceriaInput');
@@ -391,7 +367,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
             });
             qualParceriaInput.addEventListener('input', atualizarParceiro);
         </script>
-        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

@@ -1,6 +1,5 @@
 USE bdValdirTur;
 
--- Modelos de INSERT de cada tabela (é só colocar os valores dentro do VALUES)
 INSERT INTO tbVeiculo (tipoVeiculo, nomeIdentificacao, numeracao, capacidadeTotal, capacidadePrimeiroAndar, capacidadeSegundoAndar, midia, descricao, tags, ano, placa, tipoLeito, leitoPrimeiroAndar, leitoSegundoAndar, status) VALUES ();
 
 INSERT INTO tbFuncionario (nome, sobrenome, CPF, RG, dataNascimento, telefone, email, funcao, senha, cidade, UF, CEP, logradouro, bairro, numero, status) VALUES ();

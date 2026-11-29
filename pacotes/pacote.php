@@ -3,13 +3,11 @@ require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 require_once(__DIR__ . '/../includes/galeria.php');
 
-// Página de um pacote. Pega o id da URL e busca o pacote (só se estiver ativo)
 $id = mysqli_real_escape_string($conexao, $_GET['id'] ?? '');
 $sql = "SELECT * FROM tbpacote WHERE idPacote = '$id' AND status = 'Ativo'";
 $resultado = mysqli_query($conexao, $sql);
 $pacote = mysqli_fetch_array($resultado);
 
-// Duração vem como HH:MM:SS, aqui vira texto (ex: "2 dia(s) 5 hora(s)")
 $duracaoTexto = '';
 if ($pacote && $pacote['duracaoViagem']) {
     [$horasTotal, $minutos] = array_map('intval', explode(':', $pacote['duracaoViagem']));
@@ -18,7 +16,6 @@ if ($pacote && $pacote['duracaoViagem']) {
     $duracaoTexto = ($dias > 0 ? "$dias dia(s) " : '') . ($horasRestantes > 0 || $dias === 0 ? "$horasRestantes hora(s)" : '');
 }
 
-// Vagas, valor de cada parcela (com juros, se tiver) e se a viagem já aconteceu
 if ($pacote) {
     $vagas = (int) $pacote['vagasDisponiveis'];
     $preco = (float) $pacote['preco'];
@@ -40,7 +37,6 @@ if ($pacote) {
 
     <div class="container my-4 my-lg-5">
 
-        <!-- Pacote não existe ou está inativo -->
         <?php if (!$pacote): ?>
 
             <div class="text-center py-5">
@@ -51,7 +47,6 @@ if ($pacote) {
 
         <?php else: ?>
 
-            <!-- Caminho da página (Início > Pacotes > pacote) -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/ValdirTur/index.php">Início</a></li>
@@ -62,7 +57,6 @@ if ($pacote) {
 
             <div class="row g-4 g-lg-5">
 
-                <!-- Esquerda: galeria, descrição e mapa -->
                 <div class="col-lg-7">
                     <?php galeriaMidia(midiaLista($pacote['midia']), $pacote['nomePacote'], 'galeriaPacote'); ?>
 
@@ -71,7 +65,6 @@ if ($pacote) {
                         <p class="text-secondary"><?= nl2br(htmlspecialchars($pacote['descricaoLonga'])) ?></p>
                     <?php endif; ?>
 
-                    <!-- Mapa do destino (Google Maps, só pra ilustrar) -->
                     <?php if (trim((string) $pacote['destino']) !== ''): ?>
                         <h2 class="h4 mt-4">Destino no mapa</h2>
                         <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="max-height: 450px;">
@@ -82,7 +75,6 @@ if ($pacote) {
                     <?php endif; ?>
                 </div>
 
-                <!-- Direita: resumo que fica fixo ao rolar a página -->
                 <div class="col-lg-5">
                     <div class="sticky-lg-top" style="top: 1.5rem;">
                         <div class="bg-white border rounded-3 shadow-sm p-4">
@@ -101,7 +93,6 @@ if ($pacote) {
 
                             <h1 class="h3 fw-bold"><?= htmlspecialchars($pacote['nomePacote']) ?></h1>
 
-                            <!-- Preço e parcelamento -->
                             <div class="mt-3">
                                 <span class="text-secondary small">A partir de</span>
                                 <div class="fs-2 fw-bold lh-1">R$ <?= number_format($preco, 2, ',', '.') ?></div>
@@ -114,7 +105,6 @@ if ($pacote) {
 
                             <hr>
 
-                            <!-- Datas, duração, embarque e vagas -->
                             <ul class="list-unstyled mb-0 d-grid gap-3">
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-calendar-event text-primary fs-5"></i>
@@ -150,7 +140,6 @@ if ($pacote) {
                                         <div class="small text-secondary">Vagas</div>
                                         <?php if ($vagas <= 0): ?>
                                             <span class="text-danger fw-semibold">Esgotadas</span>
-                                        <!-- Poucas vagas: deixa em destaque -->
                                         <?php elseif ($vagas <= 10): ?>
                                             <span class="text-warning-emphasis fw-semibold">Restam só <?= $vagas ?></span>
                                         <?php else: ?>
@@ -160,7 +149,6 @@ if ($pacote) {
                                 </li>
                             </ul>
 
-                            <!-- Botão de reservar (desativado se a viagem já passou ou esgotou) -->
                             <div class="d-grid mt-4">
                                 <?php if ($jaPassou): ?>
                                     <button class="btn btn-secondary btn-lg" type="button" disabled>Viagem já realizada</button>

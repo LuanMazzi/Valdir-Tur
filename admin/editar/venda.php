@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-// Edição de venda
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -14,10 +11,8 @@ require_once(__DIR__ . '/../../config/conexao.php');
 
 $erro = "";
 $sucesso = false;
-// Id da venda: vem pela URL ou pelo formulário ao salvar
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
-// Quando clica em Salvar: pega os dados e atualiza no banco
 if (isset($_POST['salvar'])) {
     $id                = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $dataVenda         = mysqli_real_escape_string($conexao, $_POST['dataVenda'] ?? '');
@@ -35,7 +30,6 @@ if (isset($_POST['salvar'])) {
     $idPacoteSql = $idPacote === '' ? 'NULL' : "'$idPacote'";
     $idFretamentoSql = $idFretamento === '' ? 'NULL' : "'$idFretamento'";
 
-    // Comando que atualiza a venda
     $sql = "UPDATE `tbvenda` SET
         `dataVenda` = '$dataVenda',
         `idFuncionario` = '$idFuncionario',
@@ -58,22 +52,18 @@ if (isset($_POST['salvar'])) {
     }
 }
 
-// Busca a venda pra preencher o formulário
 $idBusca = mysqli_real_escape_string($conexao, $id);
 $sql = "SELECT * FROM tbvenda WHERE idVenda = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $venda = mysqli_fetch_assoc($resultado);
 
-// Listas pros selects
 $resultadoClientes = mysqli_query($conexao, "SELECT * FROM tbCliente WHERE status = 'Ativo' ORDER BY nome, razaoSocial");
 $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHERE status = 'Ativo' ORDER BY nome");
 $resultadoPacotes = mysqli_query($conexao, "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY nomePacote");
 
 $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE status = 'Aprovado' ORDER BY dataHoraSaida DESC");
-// Descobre se a venda é de fretamento, pacote ou nenhum
 $tipoVinculoAtual = $venda['idFretamento'] !== null ? 'fretamento' : ($venda['idPacote'] !== null ? 'pacote' : 'nenhum');
 
-// Se deu erro, mostra o que a pessoa tinha digitado
 if ($erro !== "") {
     $venda = array_merge($venda, $_POST);
     $tipoVinculoAtual = $_POST['tipoVinculo'] ?? 'nenhum';
@@ -88,7 +78,6 @@ if ($erro !== "") {
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -107,7 +96,6 @@ if ($erro !== "") {
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
-                <!-- Id escondido pra saber qual venda salvar -->
                 <input type="hidden" name="id" value="<?= $venda['idVenda'] ?>">
 
                 <div class="row">
@@ -229,7 +217,6 @@ if ($erro !== "") {
         </section>
 
         <script>
-            // Mostra o select de pacote ou de fretamento, conforme o vínculo escolhido
             const selectTipoVinculo = document.getElementById('selectTipoVinculo');
             const blocoPacote = document.getElementById('blocoPacote');
             const blocoFretamento = document.getElementById('blocoFretamento');
@@ -245,7 +232,6 @@ if ($erro !== "") {
                 if (this.value !== 'fretamento') selectFretamento.value = '';
             });
 
-            // Ao escolher o pacote/fretamento, já preenche o valor com o preço dele
             function preencherValorRecebido() {
                 const preco = this.options[this.selectedIndex].dataset.preco;
                 if (preco) {
@@ -255,7 +241,6 @@ if ($erro !== "") {
             selectPacote.addEventListener('change', preencherValorRecebido);
             selectFretamento.addEventListener('change', preencherValorRecebido);
         </script>
-        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-// Lista de vendas
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -12,7 +9,6 @@ if (!isset($_SESSION['admin'])) {
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
-// Clicou na lixeira: apaga a venda e recarrega a lista
 if (isset($_GET['excluir'])) {
     $id = mysqli_real_escape_string($conexao, $_GET['excluir']);
     mysqli_query($conexao, "DELETE FROM tbvenda WHERE idVenda = '$id'");
@@ -20,7 +16,6 @@ if (isset($_GET['excluir'])) {
     exit;
 }
 
-// Campo de busca: procura por cliente, funcionário, pacote ou destino do fretamento
 $busca = trim($_GET['busca'] ?? '');
 $where = "";
 if ($busca !== "") {
@@ -31,7 +26,6 @@ if ($busca !== "") {
         OR fretamento.destino LIKE '%$buscaTabela%'";
 }
 
-// Lista as vendas junto com os nomes do cliente, funcionário, pacote e fretamento (LEFT JOIN)
 $sql = "SELECT
             venda.*,
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial,
@@ -56,7 +50,6 @@ $resultado = mysqli_query($conexao, $sql);
 <body class="d-flex flex-nowrap">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -70,13 +63,11 @@ $resultado = mysqli_query($conexao, $sql);
                 </a>
             </div>
 
-            <!-- Busca -->
             <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
-            <!-- Se não tiver nada, mostra só a mensagem -->
             <?php if (mysqli_num_rows($resultado) === 0): ?>
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
@@ -103,7 +94,6 @@ $resultado = mysqli_query($conexao, $sql);
                                     <tbody>
                                         <?php while ($venda = mysqli_fetch_assoc($resultado)): ?>
                                             <?php
-                                            // Empresa (PJ) mostra a razão social, pessoa física mostra nome e sobrenome
                                             $nomeCliente = $venda['clienteTipo'] === 'PJ'
                                                 ? $venda['clienteRazaoSocial']
                                                 : trim($venda['clienteNome'] . ' ' . $venda['clienteSobrenome']);
@@ -113,12 +103,10 @@ $resultado = mysqli_query($conexao, $sql);
                                                 <td><?= htmlspecialchars($nomeCliente) ?></td>
                                                 <td><?= htmlspecialchars(trim($venda['funcionarioNome'] . ' ' . $venda['funcionarioSobrenome'])) ?></td>
                                                 <td>
-                                                    <!-- Venda de fretamento: número, cidade de destino e data de saída -->
                                                     <?php if ($venda['idFretamento'] !== null): ?>
                                                         <span class="badge text-bg-secondary">Fretamento nº <?= $venda['idFretamento'] ?></span><br>
                                                         <?= htmlspecialchars(trim(explode(',', (string) $venda['fretamentoDestino'])[0])) ?>
                                                         <?= $venda['fretamentoSaida'] ? ' · ' . date('d/m/Y', strtotime($venda['fretamentoSaida'])) : '' ?>
-                                                    <!-- Venda de pacote: número e nome -->
                                                     <?php elseif ($venda['idPacote'] !== null): ?>
                                                         <span class="badge text-bg-primary">Pacote nº <?= $venda['idPacote'] ?></span><br>
                                                         <?= htmlspecialchars((string) $venda['pacoteNome']) ?>

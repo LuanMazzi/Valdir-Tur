@@ -1,4 +1,3 @@
-/* Na hora de imprimir o relatório, esconde o menu lateral */
 @media print {
     aside,
     .sidebar {

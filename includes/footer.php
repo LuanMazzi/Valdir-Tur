@@ -1,5 +1,4 @@
 <div class="p-3" style="margin: 0px 14px;">
-    <!-- Rodapé do site: logo, créditos, links e redes sociais -->
     <footer class="row row-cols-1 row-cols-sm-2 row-cols-md-5 py-5 my-5 border-top">
         <div class="col mb-3">
             <a href="/" class="d-flex align-items-center mb-3 link-body-emphasis text-decoration-none">
@@ -41,7 +40,6 @@
     </footer>
 </div>
 
-<!-- JavaScript do Bootstrap (menus, carrossel, etc.) -->
 <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

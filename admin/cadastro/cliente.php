@@ -1,34 +1,27 @@
 <?php
 session_start();
 
-// Cadastro de cliente (pessoa física ou empresa)
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações, banco e as funções de validação
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-cpf.php');
 require_once(__DIR__ . '/../../includes/validar-contato.php');
 require_once(__DIR__ . '/../../includes/validar-cnpj.php');
 
-// Devolve o que foi digitado no campo, pra não perder tudo se der erro
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
 }
 
-// Mensagem que aparece em cima do formulário
 $mensagem = "";
 if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Cliente cadastrado com sucesso!</div>";
 }
 
-// Quando clica em Salvar: pega os dados do formulário
 if (isset($_POST["salvar"])) {
     $tipoCliente     = mysqli_real_escape_string($conexao, $_POST['tipoCliente'] ?? '');
     $nome            = mysqli_real_escape_string($conexao, $_POST['nome'] ?? '');
@@ -50,12 +43,10 @@ if (isset($_POST["salvar"])) {
     $CNPJ            = mysqli_real_escape_string($conexao, strtoupper($_POST['CNPJ'] ?? ''));
     $status          = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Documento vazio vai como NULL no banco
     $CPFSql  = $CPF === '' ? 'NULL' : "'$CPF'";
     $RGSql   = $RG === '' ? 'NULL' : "'$RG'";
     $CNPJSql = $CNPJ === '' ? 'NULL' : "'$CNPJ'";
 
-    // Comando que grava no banco
     $sql = "INSERT INTO `tbcliente` (
         `tipoCliente`, `nome`, `sobrenome`, `dataNascimento`, `email`, `telefone`,
         `CPF`, `RG`, `cidade`, `UF`, `CEP`, `logradouro`, `bairro`, `numero`,
@@ -66,7 +57,6 @@ if (isset($_POST["salvar"])) {
         '$razaoSocial', '$nomeFantasia', '$nomeResponsavel', $CNPJSql, '$status'
     )";
 
-    // Validações antes de gravar (RG, telefone, CEP, CPF e CNPJ)
     if (($_POST['RG'] ?? '') !== '' && !validarRG($_POST['RG'])) {
         $mensagem = "<div class='alert alert-danger'>RG inválido. Digite só números (o último pode ser X), de 5 a 14 caracteres.</div>";
     } elseif (($_POST['telefone'] ?? '') !== '' && !validarTelefone($_POST['telefone'])) {
@@ -78,7 +68,6 @@ if (isset($_POST["salvar"])) {
     } elseif ($CNPJ !== '' && !validarCNPJ($CNPJ)) {
         $mensagem = "<div class='alert alert-danger'>CNPJ inválido.</div>";
     } else {
-        // Tudo certo: grava. Se o documento já existir, o banco avisa (Duplicate entry)
         try {
             mysqli_query($conexao, $sql);
 
@@ -94,9 +83,7 @@ if (isset($_POST["salvar"])) {
     }
 }
 
-// Estados pro select de UF
 $ufs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
-// PF ou PJ (começa como pessoa física)
 $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
 ?>
 
@@ -108,7 +95,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -124,7 +110,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
 
                 <div class="row">
                     <div class="col-lg-8 col-md-12">
-                        <!-- Dados principais -->
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
                                 <div class="col-auto mb-3">
@@ -153,7 +138,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
                                 <input class="form-control" type="text" name="RG" id="campoRG" placeholder="RG" oninput="this.value = this.value.replace(/[^0-9Xx]/g, '').toUpperCase()" maxlength="14" inputmode="text"
                                     value="<?= valor('RG') ?>" <?= $semRG ? 'disabled' : '' ?>>
                                 <div class="form-check mt-1">
-                                    <!-- Marcando "não usa RG", o campo de RG fica desativado -->
                                     <input class="form-check-input" type="checkbox" name="semRG" id="semRG"
                                         <?= $semRG ? 'checked' : '' ?>
                                         onchange="const campoRG = document.getElementById('campoRG'); campoRG.disabled = this.checked; if (this.checked) campoRG.value = '';">
@@ -172,7 +156,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
                                     </div>
                                 </div>
 
-                                <!-- Campos de empresa: só aparecem quando o tipo é PJ -->
                                 <div id="formPJ" style="display: <?= $tipoSelecionado === 'PJ' ? 'block' : 'none' ?>;">
 
                                     <label class="py-2">Razão Social</label>
@@ -192,7 +175,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
                             </div>
                         </div>
 
-                        <!-- Endereço -->
                         <div class="card-principal mt-4">
                             <div class="card-principal-conteudo">
                                 <strong><label>Endereço</label></strong> <br>
@@ -233,7 +215,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
                     </div>
 
                     <div class="col-lg-4 col-md-12">
-                        <!-- Status (fica fixo do lado ao rolar) -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -252,7 +233,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
         </section>
 
         <script>
-            // Mostra ou esconde os campos de empresa conforme o tipo de cliente
             const selectTipo = document.getElementById('selectTipo');
             const formPF = document.getElementById('formPF');
             const formPJ = document.getElementById('formPJ');
@@ -265,7 +245,6 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
                 }
             });
         </script>
-        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

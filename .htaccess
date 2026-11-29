@@ -1,15 +1,11 @@
 DirectorySlash Off
 
-# Deixa os links mais bonitos (sem o .php no final)
 RewriteEngine On
 
-# /frota abre a lista da frota
 RewriteRule ^frota/?$ frota/frota.php [L]
 
-# /pacotes abre a lista de pacotes
 RewriteRule ^pacotes/?$ pacotes/pacotes.php [L]
 
-# Qualquer outra página funciona sem o .php (ex: frota/veiculo?id=1)
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^(.*)$ $1.php [NC,L]

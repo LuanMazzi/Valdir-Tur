@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -10,7 +9,6 @@ if (!isset($_SESSION['admin'])) {
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
-// Clicou na lixeira: apaga o fretamento e recarrega a lista
 if (isset($_GET['excluir'])) {
     $id = mysqli_real_escape_string($conexao, $_GET['excluir']);
     mysqli_query($conexao, "DELETE FROM tbFretamento WHERE idFretamento = '$id'");
@@ -18,7 +16,6 @@ if (isset($_GET['excluir'])) {
     exit;
 }
 
-// Campo de busca: procura pelo destino, nome do cliente ou nome do veículo
 $busca = trim($_GET['busca'] ?? '');
 $where = "";
 if ($busca !== "") {
@@ -28,7 +25,6 @@ if ($busca !== "") {
         OR veiculo.nomeIdentificacao LIKE '%$buscaTabela%'";
 }
 
-// Lista os fretamentos junto com o nome do veículo, do cliente e do funcionário (LEFT JOIN)
 $sql = "SELECT
             fretamento.*,
             veiculo.nomeIdentificacao AS veiculoNome,
@@ -51,7 +47,6 @@ $resultado = mysqli_query($conexao, $sql);
 <body class="d-flex flex-nowrap">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -65,13 +60,11 @@ $resultado = mysqli_query($conexao, $sql);
                 </a>
             </div>
 
-            <!-- Busca -->
             <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
-            <!-- Se não tiver nada, mostra só a mensagem -->
             <?php if (mysqli_num_rows($resultado) === 0): ?>
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
@@ -100,7 +93,6 @@ $resultado = mysqli_query($conexao, $sql);
                                     <tbody>
                                         <?php while ($fretamento = mysqli_fetch_assoc($resultado)): ?>
                                             <?php
-                                            // Empresa (PJ) mostra a razão social, pessoa física mostra nome e sobrenome
                                             $nomeCliente = $fretamento['clienteTipo'] === 'PJ'
                                                 ? $fretamento['clienteRazaoSocial']
                                                 : trim($fretamento['clienteNome'] . ' ' . $fretamento['clienteSobrenome']);
@@ -113,7 +105,6 @@ $resultado = mysqli_query($conexao, $sql);
                                                 <td><?= $fretamento['dataHoraSaida'] ? date('d/m/Y H:i', strtotime($fretamento['dataHoraSaida'])) : '' ?></td>
                                                 <td>R$ <?= number_format($fretamento['preco'], 2, ',', '.') ?></td>
                                                 <td>R$ <?= number_format($fretamento['valorSinal'], 2, ',', '.') ?></td>
-                                                <!-- Saldo = valor total - sinal que já foi pago -->
                                                 <td>R$ <?= number_format($fretamento['preco'] - $fretamento['valorSinal'], 2, ',', '.') ?></td>
                                                 <td><?= htmlspecialchars($fretamento['status']) ?></td>
                                                 <td>

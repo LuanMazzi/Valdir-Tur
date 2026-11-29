@@ -2,21 +2,17 @@
 require_once(__DIR__ . '/config/config.php');
 require_once(__DIR__ . '/config/conexao.php');
 
-// Quando envia o formulário, abre o WhatsApp da empresa com a mensagem já escrita
 if (isset($_POST['enviar'])) {
-    // urlencode deixa o texto pronto pra ir no link
     $nome = urlencode($_POST['nome'] ?? '');
     $email = urlencode($_POST['email'] ?? '');
     $mensagem = urlencode($_POST['mensagem'] ?? '');
 
-    // Número do WhatsApp (país + DDD + número)
     $numeroWhatsapp = "5544984641251";
 
     $texto = "Olá, sou $nome." . " E-mail: $email. " . "Mensagem: $mensagem";
 
     $url = "https://wa.me/{$numeroWhatsapp}?text={$texto}";
 
-    // Manda a pessoa pro WhatsApp
     header("Location: $url");
     exit;
 }
@@ -30,7 +26,6 @@ if (isset($_POST['enviar'])) {
     <?php include 'includes/header.php'; ?>
 
     <section class="container py-5">
-        <!-- Formulário de contato -->
         <form method="POST" class="col-lg-12">
             <div class="card-principal">
                 <div class="card-principal-conteudo">

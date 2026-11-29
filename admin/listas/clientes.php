@@ -1,9 +1,6 @@
 <?php
 session_start();
 
-// Lista de clientes
-
-// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -13,8 +10,6 @@ require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
 $erroExclusao = "";
-// Clicou na lixeira: tenta apagar o cliente.
-// Se ele estiver ligado a outro cadastro, o banco não deixa e mostramos o aviso.
 if (isset($_GET['excluir'])) {
     $id = mysqli_real_escape_string($conexao, $_GET['excluir']);
     try {
@@ -26,7 +21,6 @@ if (isset($_GET['excluir'])) {
     }
 }
 
-// Campo de busca: procura por nome, sobrenome, razão social ou e-mail
 $busca = trim($_GET['busca'] ?? '');
 $where = "";
 if ($busca !== "") {
@@ -34,7 +28,6 @@ if ($busca !== "") {
     $where = "WHERE nome LIKE '%$buscaTabela%' OR sobrenome LIKE '%$buscaTabela%' OR razaoSocial LIKE '%$buscaTabela%' OR email LIKE '%$buscaTabela%'";
 }
 
-// Pega todos os registros (ou só os que batem com a busca)
 $sql = "select * from tbCliente $where";
 $resultado = mysqli_query($conexao, $sql);
 ?>
@@ -47,7 +40,6 @@ $resultado = mysqli_query($conexao, $sql);
 <body class="d-flex flex-nowrap">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -61,18 +53,15 @@ $resultado = mysqli_query($conexao, $sql);
                 </a>
             </div>
 
-            <!-- Aviso quando não dá pra excluir -->
             <?php if ($erroExclusao !== ""): ?>
                 <div class="alert alert-danger mt-3"><?= htmlspecialchars($erroExclusao) ?></div>
             <?php endif; ?>
 
-            <!-- Busca -->
             <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
-            <!-- Se não tiver nada, mostra só a mensagem -->
             <?php if (mysqli_num_rows($resultado) === 0): ?>
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
@@ -93,7 +82,6 @@ $resultado = mysqli_query($conexao, $sql);
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- Uma linha da tabela pra cada registro (lápis = editar, lixeira = excluir) -->
                                         <?php while ($linha = mysqli_fetch_array($resultado)): ?>
                                             <tr>
                                                 <td><?= $linha['idCliente'] ?></td>

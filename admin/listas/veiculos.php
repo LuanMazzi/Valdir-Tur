@@ -62,7 +62,14 @@ $resultado = mysqli_query($conexao, $sql);
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
-            <?php if (mysqli_num_rows($resultado) === 0): ?>
+            <?php $totalRegistros = mysqli_num_rows($resultado); ?>
+            <?php if ($totalRegistros > 0): ?>
+                <small class="text-muted d-block mt-2">
+                    <?= $totalRegistros ?> <?= $totalRegistros === 1 ? 'registro' : 'registros' ?><?= $busca !== '' ? ' encontrado' . ($totalRegistros === 1 ? '' : 's') . ' para "' . htmlspecialchars($busca) . '"' : ' na lista' ?>
+                </small>
+            <?php endif; ?>
+
+            <?php if ($totalRegistros === 0): ?>
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
                     <?= $busca !== '' ? 'Nenhum resultado para "' . htmlspecialchars($busca) . '".' : 'Nenhum veículo cadastrado.' ?>

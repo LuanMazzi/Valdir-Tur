@@ -17,14 +17,26 @@ if (isset($_GET['excluir'])) {
 }
 
 $busca = trim($_GET['busca'] ?? '');
-$where = "";
+$tiposVenda = ['todos' => 'Todas as vendas', 'pacote' => 'Pacotes', 'fretamento' => 'Fretamentos'];
+$tipo = $_GET['tipo'] ?? 'todos';
+if (!isset($tiposVenda[$tipo])) {
+    $tipo = 'todos';
+}
+
+$condicoes = [];
 if ($busca !== "") {
     $buscaTabela = mysqli_real_escape_string($conexao, $busca);
-    $where = "WHERE cliente.nome LIKE '%$buscaTabela%' OR cliente.sobrenome LIKE '%$buscaTabela%' OR cliente.razaoSocial LIKE '%$buscaTabela%'
+    $condicoes[] = "(cliente.nome LIKE '%$buscaTabela%' OR cliente.sobrenome LIKE '%$buscaTabela%' OR cliente.razaoSocial LIKE '%$buscaTabela%'
         OR funcionario.nome LIKE '%$buscaTabela%' OR funcionario.sobrenome LIKE '%$buscaTabela%'
         OR pacote.nomePacote LIKE '%$buscaTabela%'
-        OR fretamento.destino LIKE '%$buscaTabela%'";
+        OR fretamento.destino LIKE '%$buscaTabela%')";
 }
+if ($tipo === 'pacote') {
+    $condicoes[] = "venda.idPacote IS NOT NULL";
+} elseif ($tipo === 'fretamento') {
+    $condicoes[] = "venda.idFretamento IS NOT NULL";
+}
+$where = $condicoes ? 'WHERE ' . implode(' AND ', $condicoes) : '';
 
 $sql = "SELECT
             venda.*,
@@ -63,8 +75,13 @@ $resultado = mysqli_query($conexao, $sql);
                 </a>
             </div>
 
-            <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
+            <form method="GET" class="d-flex mt-3" style="max-width: 600px;">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
+                <select class="form-select ms-2" name="tipo" style="max-width: 190px;" onchange="this.form.submit()">
+                    <?php foreach ($tiposVenda as $valorTipo => $nomeTipo): ?>
+                        <option value="<?= $valorTipo ?>" <?= $tipo === $valorTipo ? 'selected' : '' ?>><?= $nomeTipo ?></option>
+                    <?php endforeach; ?>
+                </select>
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
@@ -78,7 +95,13 @@ $resultado = mysqli_query($conexao, $sql);
             <?php if ($totalRegistros === 0): ?>
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                    <?= $busca !== '' ? 'Nenhum resultado para "' . htmlspecialchars($busca) . '".' : 'Nenhuma venda cadastrada.' ?>
+                    <?php if ($busca !== ''): ?>
+                        Nenhum resultado para "<?= htmlspecialchars($busca) ?>".
+                    <?php elseif ($tipo !== 'todos'): ?>
+                        Nenhuma venda de <?= $tipo === 'pacote' ? 'pacote' : 'fretamento' ?> cadastrada.
+                    <?php else: ?>
+                        Nenhuma venda cadastrada.
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="row mt-3">

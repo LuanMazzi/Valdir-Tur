@@ -135,6 +135,15 @@ body.d-flex.flex-nowrap {
     width: 100%;
 }
 
+.galeria-palco .carousel-control-prev,
+.galeria-palco .carousel-control-next {
+    top: 50%;
+    bottom: auto;
+    width: 56px;
+    height: 56px;
+    transform: translateY(-50%);
+}
+
 .galeria-miniatura {
     flex: 0 0 auto;
     width: 88px;

@@ -65,6 +65,7 @@ function galeriaMidia($lista, $alt, $id = 'galeria')
 
                 carrossel.addEventListener('slide.bs.carousel', function (evento) {
                     miniaturas.forEach((miniatura, posicao) => miniatura.classList.toggle('ativa', posicao === evento.to));
+                    carrossel.querySelectorAll('video').forEach(video => video.pause());
                 });
             })();
         </script>

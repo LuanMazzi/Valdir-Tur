@@ -2,8 +2,28 @@
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 
-$sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataHoraSaida ASC";
+$porPagina = 5;
+$busca = trim($_GET['busca'] ?? '');
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+
+$where = "WHERE status = 'Ativo'";
+if ($busca !== '') {
+    $buscaSql = mysqli_real_escape_string($conexao, $busca);
+    $where .= " AND (nomePacote LIKE '%$buscaSql%' OR destino LIKE '%$buscaSql%' OR descricaoCurta LIKE '%$buscaSql%')";
+}
+
+$total = (int) mysqli_fetch_row(mysqli_query($conexao, "SELECT COUNT(*) FROM tbpacote $where"))[0];
+$totalPaginas = max(1, (int) ceil($total / $porPagina));
+$pagina = min($pagina, $totalPaginas);
+$inicio = ($pagina - 1) * $porPagina;
+
+$sql = "SELECT * FROM tbpacote $where ORDER BY dataHoraSaida ASC LIMIT $inicio, $porPagina";
 $resultado = mysqli_query($conexao, $sql);
+
+function linkPagina($numero, $busca)
+{
+    return '?' . http_build_query(array_filter(['busca' => $busca, 'pagina' => $numero > 1 ? $numero : null]));
+}
 ?>
 
 <!DOCTYPE html>
@@ -22,8 +42,18 @@ $resultado = mysqli_query($conexao, $sql);
             </div>
         </div>
 
+        <form method="GET" class="d-flex mb-3 mx-auto" style="max-width: 500px;">
+            <input type="text" name="busca" id="campo-busca" class="form-control" placeholder="Buscar pacote ou destino..." value="<?= htmlspecialchars($busca) ?>">
+            <button class="btn btn-primary ms-2" type="submit">Buscar</button>
+            <?php if ($busca !== ''): ?>
+                <a href="?" class="btn btn-outline-secondary ms-2">Limpar</a>
+            <?php endif; ?>
+        </form>
+
         <?php if (mysqli_num_rows($resultado) === 0): ?>
-            <p class="text-center text-muted">Nenhum pacote disponível no momento.</p>
+            <p class="text-center text-muted">
+                <?= $busca !== '' ? 'Nenhum pacote encontrado para "' . htmlspecialchars($busca) . '".' : 'Nenhum pacote disponível no momento.' ?>
+            </p>
         <?php else: ?>
             <?php while ($pacote = mysqli_fetch_array($resultado)): ?>
                 <?php $imagemCapa = midiaPrimeiraImagem($pacote['midia']); ?>
@@ -57,6 +87,24 @@ $resultado = mysqli_query($conexao, $sql);
                     </div>
                 </div>
             <?php endwhile; ?>
+
+            <?php if ($totalPaginas > 1): ?>
+                <nav class="mt-4" aria-label="Paginação">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item <?= $pagina <= 1 ? 'disabled' : '' ?>">
+                            <a class="page-link" href="<?= linkPagina($pagina - 1, $busca) ?>" aria-label="Anterior">&laquo;</a>
+                        </li>
+                        <?php for ($numero = 1; $numero <= $totalPaginas; $numero++): ?>
+                            <li class="page-item <?= $numero === $pagina ? 'active' : '' ?>">
+                                <a class="page-link" href="<?= linkPagina($numero, $busca) ?>"><?= $numero ?></a>
+                            </li>
+                        <?php endfor; ?>
+                        <li class="page-item <?= $pagina >= $totalPaginas ? 'disabled' : '' ?>">
+                            <a class="page-link" href="<?= linkPagina($pagina + 1, $busca) ?>" aria-label="Próxima">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 

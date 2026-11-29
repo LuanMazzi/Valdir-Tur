@@ -11,7 +11,7 @@ require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-data.php');
 
 $erro = "";
-$sucesso = false;
+$sucesso = isset($_GET['sucesso']);
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
 if (isset($_POST['salvar'])) {
@@ -100,7 +100,8 @@ if (isset($_POST['salvar']) && $erro === "") {
 
     try {
         mysqli_query($conexao, $sql);
-        $sucesso = true;
+        header('Location: pacote.php?id=' . (int) $id . '&sucesso=1');
+        exit;
     } catch (mysqli_sql_exception $excecao) {
         $erro = "Erro ao alterar: " . $excecao->getMessage();
     }

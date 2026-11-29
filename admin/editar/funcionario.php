@@ -13,7 +13,7 @@ require_once(__DIR__ . '/../../includes/validar-contato.php');
 require_once(__DIR__ . '/../../includes/validar-idade.php');
 
 $erro = "";
-$sucesso = false;
+$sucesso = isset($_GET['sucesso']);
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
 if (isset($_POST['salvar'])) {
@@ -75,7 +75,8 @@ if (isset($_POST['salvar'])) {
     } else {
         try {
             mysqli_query($conexao, $sql);
-            $sucesso = true;
+            header('Location: funcionario.php?id=' . (int) $id . '&sucesso=1');
+            exit;
         } catch (mysqli_sql_exception $excecao) {
             if (str_contains($excecao->getMessage(), 'Duplicate entry')) {
                 $erro = "Já existe outro funcionário cadastrado com esse CPF.";

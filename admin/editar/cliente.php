@@ -13,6 +13,9 @@ require_once(__DIR__ . '/../../includes/validar-contato.php');
 require_once(__DIR__ . '/../../includes/validar-cnpj.php');
 
 $mensagem = "";
+if (isset($_GET['sucesso'])) {
+    $mensagem = "<div class='alert alert-success'>Cliente alterado com sucesso.</div>";
+}
 $deuErro = false;
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
@@ -69,7 +72,8 @@ if (isset($_POST["salvar"])) {
     } else {
         try {
             mysqli_query($conexao, $sql);
-            $mensagem = "<div class='alert alert-success'>Cliente alterado com sucesso.</div>";
+            header('Location: cliente.php?id=' . (int) $id . '&sucesso=1');
+            exit;
         } catch (mysqli_sql_exception $excecao) {
             $deuErro = true;
             if (str_contains($excecao->getMessage(), 'Duplicate entry')) {

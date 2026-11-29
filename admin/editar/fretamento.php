@@ -14,7 +14,7 @@ require_once(__DIR__ . '/../../includes/agenda.php');
 require_once(__DIR__ . '/../../includes/validar-data.php');
 
 $erro = "";
-$sucesso = false;
+$sucesso = isset($_GET['sucesso']);
 // Id do fretamento: vem pela URL (?id=) ou pelo formulário ao salvar
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
@@ -73,7 +73,8 @@ if (isset($_POST['salvar'])) {
     if ($erro === '') {
         try {
             mysqli_query($conexao, $sql);
-            $sucesso = true;
+            header('Location: fretamento.php?id=' . (int) $id . '&sucesso=1');
+            exit;
         } catch (mysqli_sql_exception $excecao) {
             $erro = "Erro ao alterar: " . $excecao->getMessage();
         }

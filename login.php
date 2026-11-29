@@ -1,13 +1,16 @@
 <?php
+// Login do painel admin (só funcionários)
 session_start();
 
 require_once(__DIR__ . '/config/config.php');
 require_once(__DIR__ . '/config/conexao.php');
 
+// Quando clica em Entrar
 if (isset($_POST["entrar"])) {
     $email = $_POST['email'] ?? '';
     $senha = $_POST['senha'] ?? '';
 
+    // Procura o funcionário pelo e-mail
     $consulta = mysqli_prepare($conexao, "SELECT * FROM tbFuncionario WHERE email = ?");
     mysqli_stmt_bind_param($consulta, "s", $email);
     mysqli_stmt_execute($consulta);
@@ -17,9 +20,11 @@ if (isset($_POST["entrar"])) {
     while ($funcionario = mysqli_fetch_assoc($funcionarios)) {
         $senhaGuardada = $funcionario['senha'];
 
+        // Senha salva com hash (criptografada): compara com password_verify
         if (password_get_info($senhaGuardada)['algo'] !== null) {
             $senhaConfere = password_verify($senha, $senhaGuardada);
         } else {
+            // Senha antiga, salva sem hash: compara direto e já salva com hash
             $senhaConfere = hash_equals($senhaGuardada, $senha);
             if ($senhaConfere) {
                 $novoHash = password_hash($senha, PASSWORD_DEFAULT);
@@ -35,6 +40,8 @@ if (isset($_POST["entrar"])) {
         }
     }
 
+    // Deu certo: guarda na sessão quem entrou e vai pro painel.
+    // Deu errado: volta pro início com a mensagem de erro.
     if ($funcionarioLogado) {
         $_SESSION['admin'] = [
             'id'   => $funcionarioLogado['idFuncionario'],
@@ -83,6 +90,7 @@ if (isset($_POST["entrar"])) {
                     <div class="card shadow-sm border-0 card-login">
                         <div class="card-body p-4 p-md-5">
                             <img class="rounded mx-auto d-block" src="/ValdirTur/assets/logos/logo-valdirtur.svg" width="auto" height="150px" alt="Logo Valdir Tur">
+                            <!-- Formulário de login -->
                             <form method="POST" action="/ValdirTur/login.php">
                                 <div class="mb-3">
                                     <label class="form-label">Email</label>

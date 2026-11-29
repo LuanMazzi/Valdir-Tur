@@ -1,9 +1,11 @@
 <?php
+// Página inicial do site
 session_start();
 
 require_once(__DIR__ . '/config/config.php');
 require_once(__DIR__ . '/config/conexao.php');
 
+// Pacotes ativos pra mostrar nos cards, do mais próximo pro mais distante
 $sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataHoraSaida ASC";
 $resultado = mysqli_query($conexao, $sql);
 ?>
@@ -24,13 +26,16 @@ $resultado = mysqli_query($conexao, $sql);
 
     <br>
 
+    <!-- Erro do login (ex: senha errada) -->
     <?php if (isset($_SESSION['mensagemErro'])): ?>
         <div class="container alert alert-danger">
             <p><?php echo $_SESSION['mensagemErro']; ?></p>
         </div>
+        <!-- Apaga a mensagem pra ela não voltar ao atualizar a página -->
         <?php unset($_SESSION['mensagemErro']); ?>
     <?php endif; ?>
 
+    <!-- Banner principal -->
     <div class="container card overflow-hidden p-0 shadow-sm">
         <div class="row align-items-center g-0">
             <div class="col-md-9 p-4 p-lg-5">
@@ -50,6 +55,7 @@ $resultado = mysqli_query($conexao, $sql);
     </div>
 
     <div class="container mt-5">
+        <!-- Cards dos pacotes (clicar abre o pacote) -->
         <h1 class="mb-4 text-center titulo-personalizado">Nossos Pacotes</h1>
 
         <div class="row row-cols-1 row-cols-md-3 g-4">
@@ -80,6 +86,7 @@ $resultado = mysqli_query($conexao, $sql);
     </div>
 
     <div class="container mt-5">
+        <!-- Mapa do Google com a localização da empresa -->
         <h1 class="mb-4 text-center titulo-personalizado">Onde estamos localizados</h1>
         <iframe src="https://www.google.com/maps/embed?pb=!4v1795613737057!6m8!1m7!1srxTDQR6yMjSJFVy2W3Qe2Q!2m2!1d-24.07952396819424!2d-54.25366963075644!3f57.821760695811356!4f13.447969308133736!5f0.7820865974627469"
             width="100%"

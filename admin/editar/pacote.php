@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Edição de pacote de viagem
+
+// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -12,8 +15,10 @@ require_once(__DIR__ . '/../../includes/validar-data.php');
 
 $erro = "";
 $sucesso = false;
+// Id do pacote: vem pela URL ou pelo formulário ao salvar
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
+// Data no passado só dá erro se a pessoa trocou a data de saída
 if (isset($_POST['salvar'])) {
     $dadosAtuais = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataHoraSaida, midia FROM tbpacote WHERE idPacote = " . (int) $id));
     $saidaSalva = $dadosAtuais['dataHoraSaida'] ?? '';
@@ -24,6 +29,7 @@ if (isset($_POST['salvar'])) {
     }
 }
 
+// Tudo certo: pega os dados do formulário
 if (isset($_POST['salvar']) && $erro === "") {
     $id               = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $nomePacote       = mysqli_real_escape_string($conexao, $_POST['nomePacote'] ?? '');
@@ -41,13 +47,16 @@ if (isset($_POST['salvar']) && $erro === "") {
     $juros            = (int) ($_POST['juros'] ?? 0);
     $parcelas         = (int) (($_POST['parcelas'] ?? '') !== '' ? $_POST['parcelas'] : 1);
 
+    // Upload das fotos e vídeos: só aceita esses formatos
     $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'];
     $diretorio = __DIR__ . '/../../assets/uploads/';
 
+    // Fotos que a pessoa deixou na tela (as que ela tirou não vêm aqui)
     $midiasMantidas = isset($_POST['midias_existentes']) && is_array($_POST['midias_existentes'])
         ? array_filter($_POST['midias_existentes'])
         : [];
 
+    // As fotos que foram tiradas são apagadas da pasta uploads
     $midiasAnteriores = !empty($dadosAtuais['midia']) ? explode(',', $dadosAtuais['midia']) : [];
     foreach ($midiasAnteriores as $arquivoAntigo) {
         if (!in_array($arquivoAntigo, $midiasMantidas, true)) {
@@ -71,6 +80,7 @@ if (isset($_POST['salvar']) && $erro === "") {
                 continue;
             }
 
+            // Troca caracteres estranhos do nome e coloca a hora na frente, pra nunca repetir nome
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
             $nomeSalvo  = time() . "_" . $posicao . "_" . $nomeSeguro;
             move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo);
@@ -80,6 +90,7 @@ if (isset($_POST['salvar']) && $erro === "") {
 
     $midiaFinal = mysqli_real_escape_string($conexao, implode(',', $nomesMidia));
 
+    // Comando que atualiza o pacote
     $sql = "UPDATE `tbpacote` SET
         `nomePacote` = '$nomePacote',
         `destino` = '$destino',
@@ -106,11 +117,13 @@ if (isset($_POST['salvar']) && $erro === "") {
     }
 }
 
+// Busca o pacote pra preencher o formulário
 $idBusca = mysqli_real_escape_string($conexao, $id);
 $sql = "SELECT * FROM tbpacote WHERE idPacote = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $pacote = mysqli_fetch_array($resultado);
 
+// Se deu erro, mostra o que a pessoa tinha digitado
 if ($erro !== "") {
     $pacote = array_merge($pacote, $_POST);
     $pacote['duracaoViagem'] = $_POST['duracao_viagem'] ?? '';
@@ -120,6 +133,7 @@ if ($erro !== "") {
 $dataSaidaInput   = $pacote['dataHoraSaida'] ? date('Y-m-d\TH:i', strtotime($pacote['dataHoraSaida'])) : '';
 $dataRetornoInput = $pacote['dataHoraRetorno'] ? date('Y-m-d\TH:i', strtotime($pacote['dataHoraRetorno'])) : '';
 
+// Duração salva (HH:MM:SS) em texto
 $duracaoTexto = '';
 if ($pacote['duracaoViagem']) {
     [$horasTotal, $minutos] = array_map('intval', explode(':', $pacote['duracaoViagem']));
@@ -128,6 +142,7 @@ if ($pacote['duracaoViagem']) {
     $duracaoTexto = ($dias > 0 ? "$dias dia(s) " : '') . ($horasRestantes > 0 || $dias === 0 ? "$horasRestantes hora(s)" : '');
 }
 
+// Fotos que já estão salvas, pra mostrar na tela
 $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode(',', $pacote['midia']))) : [];
 ?>
 
@@ -139,6 +154,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -157,6 +173,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
+                <!-- Id escondido pra saber qual pacote salvar -->
                 <input type="hidden" name="id" value="<?= $pacote['idPacote'] ?>">
 
                 <div class="row">
@@ -277,17 +294,20 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
         </section>
 
         <script>
+            // Fotos e vídeos: mostra as que já estavam salvas e as novas escolhidas
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
             const inputsMidiasExistentes = document.getElementById('inputsMidiasExistentes');
             const caminhoUploads = '/ValdirTur/assets/uploads/';
             const extensoesVideo = ['mp4', 'mov', 'avi', 'webm'];
 
+            // As que já estavam salvas vêm do PHP
             let midiasSalvas = <?= json_encode($midiasIniciais) ?>;
             let arquivosNovos = [];
 
             fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
+                    // Não deixa o mesmo arquivo entrar duas vezes
                     const jaExiste = arquivosNovos.some(
                         arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
@@ -298,16 +318,19 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                 renderizarTudo();
             });
 
+            // Tira uma foto que já estava salva (ela é apagada quando salvar)
             function removerMidiaSalva(posicao) {
                 midiasSalvas.splice(posicao, 1);
                 renderizarTudo();
             }
 
+            // Tira uma foto nova da lista
             function removerArquivoNovo(posicao) {
                 arquivosNovos.splice(posicao, 1);
                 renderizarTudo();
             }
 
+            // Monta o quadradinho de prévia com o botão X
             function criarCardMidia({ caminhoImagem, ehVideo, nomeTexto, aoRemover }) {
                 const card = document.createElement('div');
                 card.className = 'border rounded p-2 bg-white position-relative d-flex flex-column align-items-center';
@@ -346,6 +369,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                 return card;
             }
 
+            // Atualiza o campo de upload, os campos escondidos das fotos mantidas e as prévias
             function renderizarTudo() {
                 const dataTransfer = new DataTransfer();
                 arquivosNovos.forEach(arquivo => dataTransfer.items.add(arquivo));
@@ -390,6 +414,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
         </script>
 
         <script>
+            // Duração da viagem calculada pelas datas de saída e retorno
             const inputSaida = document.getElementById('dataHoraSaida');
             const inputRetorno = document.getElementById('dataHoraRetorno');
             const displayDuracao = document.getElementById('duracao_display');
@@ -426,6 +451,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
 
                         const horasTexto = String(horasTotal).padStart(2, '0');
                         const minutosTexto = String(minutos).padStart(2, '0');
+                        // Valor que vai pro banco, no formato HH:MM:SS
                         valorDuracao.value = `${horasTexto}:${minutosTexto}:00`;
                     }
                 }
@@ -434,6 +460,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             inputSaida.addEventListener('change', calcularDuracao);
             inputRetorno.addEventListener('change', calcularDuracao);
 
+            // Valor de cada parcela = (preço + juros) ÷ número de parcelas
             const inputPreco = document.getElementById('preco');
             const inputJuros = document.getElementById('juros');
             const inputParcelas = document.getElementById('parcelas');
@@ -460,6 +487,8 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             inputParcelas.addEventListener('input', calcularParcela);
             calcularParcela();
 
+            // Pacote de parceria: se for Sim, pede o nome do parceiro.
+            // O que vai pro banco é o nome do parceiro, ou 'Não'.
             const selectParceria = document.getElementById('selectParceria');
             const qualParceria = document.getElementById('qualParceria');
             const qualParceriaInput = document.getElementById('qualParceriaInput');
@@ -477,6 +506,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             });
             qualParceriaInput.addEventListener('input', atualizarParceiro);
         </script>
+        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

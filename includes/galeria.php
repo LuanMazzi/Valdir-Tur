@@ -1,8 +1,11 @@
 <?php
+// Galeria das telas de pacote e de veículo:
+// foto grande (carrossel do Bootstrap) com miniaturas embaixo
 function galeriaMidia($lista, $alt, $id = 'galeria')
 {
     $alt = htmlspecialchars($alt);
 
+    // Sem fotos: mostra um quadrado com um ícone, do mesmo tamanho da galeria
     if (!$lista) {
         ?>
         <div class="galeria-palco d-flex align-items-center justify-content-center bg-light text-secondary rounded-3 border">
@@ -12,9 +15,11 @@ function galeriaMidia($lista, $alt, $id = 'galeria')
         return;
     }
 
+    // Setas e miniaturas só aparecem se tiver mais de uma foto/vídeo
     $temVariasMidias = count($lista) > 1;
     ?>
 
+    <!-- Foto ou vídeo em destaque -->
     <div id="<?= $id ?>" class="carousel slide galeria-palco rounded-3 overflow-hidden bg-dark">
         <div class="carousel-inner h-100">
             <?php foreach ($lista as $posicao => $arquivo): ?>
@@ -31,6 +36,7 @@ function galeriaMidia($lista, $alt, $id = 'galeria')
             <?php endforeach; ?>
         </div>
 
+        <!-- Setas de anterior e próxima -->
         <?php if ($temVariasMidias): ?>
             <button class="carousel-control-prev" type="button" data-bs-target="#<?= $id ?>" data-bs-slide="prev" aria-label="Anterior">
                 <span class="carousel-control-prev-icon"></span>
@@ -42,6 +48,7 @@ function galeriaMidia($lista, $alt, $id = 'galeria')
     </div>
 
     <?php if ($temVariasMidias): ?>
+        <!-- Miniaturas (clicar troca a foto em destaque) -->
         <div class="d-flex gap-2 mt-2 overflow-auto pb-1" id="<?= $id ?>-miniaturas">
             <?php foreach ($lista as $posicao => $arquivo): ?>
                 <button type="button" class="galeria-miniatura p-0 <?= $posicao === 0 ? 'ativa' : '' ?>"
@@ -59,6 +66,7 @@ function galeriaMidia($lista, $alt, $id = 'galeria')
         </div>
 
         <script>
+            // Marca a miniatura da foto que está aparecendo
             (function () {
                 const carrossel = document.getElementById('<?= $id ?>');
                 const miniaturas = document.querySelectorAll('#<?= $id ?>-miniaturas .galeria-miniatura');

@@ -1,13 +1,16 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // Tags do veículo (ex: Wi-Fi, Ar-condicionado) no cadastro e na edição
     const tagContainer = document.getElementById('tagContainer');
     const tagInput = document.getElementById('tagInput');
     const tagsHidden = document.getElementById('tagsHidden');
 
     if (tagContainer && tagInput && tagsHidden) {
+        // Começa com as tags que já estavam salvas
         const tags = tagsHidden.value
             ? tagsHidden.value.split(',').map(tag => tag.trim()).filter(Boolean)
             : [];
 
+        // Desenha as tags na tela, cada uma com um X pra remover
         function exibirTags() {
             tagContainer.querySelectorAll('.tag-chip').forEach(chip => chip.remove());
 
@@ -29,6 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 tagContainer.insertBefore(chip, tagInput);
             });
 
+            // Guarda tudo no campo escondido, separado por vírgula (é isso que vai pro banco)
             tagsHidden.value = tags.join(',');
         }
 
@@ -36,6 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
             exibirTags();
         }
 
+        // Enter ou vírgula adiciona a tag, e Backspace com o campo vazio apaga a última
         tagInput.addEventListener('keydown', function (evento) {
             if (evento.key === 'Enter' || evento.key === ',') {
                 evento.preventDefault();
@@ -51,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
+        // Se a pessoa salvar sem dar Enter, a tag digitada não se perde
         const form = tagContainer.closest('form');
         if (form) {
             form.addEventListener('submit', function () {
@@ -63,6 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // Mostra o nome do arquivo escolhido no campo de upload
     const fileUpload = document.getElementById('fileUpload');
     const fileUploadLabel = document.getElementById('fileUploadLabel');
 

@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Cadastro de venda
+
+// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -9,11 +12,13 @@ if (!isset($_SESSION['admin'])) {
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 
+// Mensagem que aparece em cima do formulário
 $mensagem = "";
 if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Venda cadastrada com sucesso!</div>";
 }
 
+// Quando clica em Salvar: pega os dados do formulário
 if (isset($_POST['salvar'])) {
     $dataVenda         = mysqli_real_escape_string($conexao, $_POST['dataVenda'] ?? '');
     $idFuncionario     = mysqli_real_escape_string($conexao, $_POST['idFuncionario'] ?? '');
@@ -27,9 +32,11 @@ if (isset($_POST['salvar'])) {
     $juros             = mysqli_real_escape_string($conexao, ($_POST['juros'] ?? '') !== '' ? $_POST['juros'] : '0');
     $status            = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
+    // A venda pode ser de um pacote OU de um fretamento. O que não for usado vai como NULL
     $idPacoteSql = $idPacote === '' ? 'NULL' : "'$idPacote'";
     $idFretamentoSql = $idFretamento === '' ? 'NULL' : "'$idFretamento'";
 
+    // Comando que grava a venda no banco
     $sql = "INSERT INTO `tbvenda` (
         `dataVenda`, `idFuncionario`, `idCliente`, `idPacote`, `idFretamento`, `formaRecebimento`,
         `dataRecebimento`, `valorRecebido`, `qtdParcelas`, `juros`, `status`
@@ -46,6 +53,7 @@ if (isset($_POST['salvar'])) {
     }
 }
 
+// Listas pros selects. Fretamento só aparece se estiver aprovado
 $resultadoClientes = mysqli_query($conexao, "SELECT * FROM tbCliente WHERE status = 'Ativo' ORDER BY nome, razaoSocial");
 $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHERE status = 'Ativo' ORDER BY nome");
 $resultadoPacotes = mysqli_query($conexao, "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY nomePacote");
@@ -60,6 +68,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -108,6 +117,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                                     <?php endwhile; ?>
                                 </select>
 
+                                <!-- Escolhe se a venda é de um pacote, de um fretamento ou nenhum -->
                                 <strong><label class="d-block pt-3">Vínculo da venda</label></strong>
                                 <select class="form-select" name="tipoVinculo" id="selectTipoVinculo">
                                     <option value="nenhum" selected>Nenhum</option>
@@ -202,6 +212,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
         </section>
 
         <script>
+            // Mostra o select de pacote ou de fretamento, conforme o vínculo escolhido
             const selectTipoVinculo = document.getElementById('selectTipoVinculo');
             const blocoPacote = document.getElementById('blocoPacote');
             const blocoFretamento = document.getElementById('blocoFretamento');
@@ -217,6 +228,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                 if (this.value !== 'fretamento') selectFretamento.value = '';
             });
 
+            // Ao escolher o pacote/fretamento, já preenche o valor com o preço dele
             function preencherValorRecebido() {
                 const preco = this.options[this.selectedIndex].dataset.preco;
                 if (preco) {
@@ -227,6 +239,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
             selectPacote.addEventListener('change', preencherValorRecebido);
             selectFretamento.addEventListener('change', preencherValorRecebido);
         </script>
+        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

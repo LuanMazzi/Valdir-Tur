@@ -1,11 +1,16 @@
 <?php
+// Menu lateral do painel admin
+
+// Nome do arquivo da página aberta agora
 $paginaAtual = basename($_SERVER['PHP_SELF']);
 
+// Deixa azul o link da página em que a pessoa está
 function ativo($arquivo, $paginaAtual)
 {
     return $arquivo === $paginaAtual ? 'active' : '';
 }
 
+// Nome de quem está logado (aparece embaixo do menu)
 $nome = $_SESSION['admin']['nome'] ?? 'admin';
 ?>
 <div class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary border-end" style="width: 280px; height: 100vh;">
@@ -13,6 +18,7 @@ $nome = $_SESSION['admin']['nome'] ?? 'admin';
         <span class="fs-4 fw-bold">Painel de Controle</span>
     </a>
     <hr>
+    <!-- Links do menu -->
     <ul class="nav nav-pills flex-column mb-auto">
         <li class="nav-item">
             <h5><a href="/ValdirTur/admin/adminvt.php" class="nav-link <?= ativo('adminvt.php', $paginaAtual) ?>" aria-current="page">Início</a></h5>
@@ -34,6 +40,7 @@ $nome = $_SESSION['admin']['nome'] ?? 'admin';
         </li>
     </ul>
     <hr>
+    <!-- Usuário logado e botão de sair -->
     <div class="dropdown">
         <a href="#" class="d-flex align-items-center link-body-emphasis text-decoration-none dropdown-toggle"
             data-bs-toggle="dropdown" aria-expanded="false">

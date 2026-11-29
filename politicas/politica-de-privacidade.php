@@ -10,6 +10,7 @@
         <a href="/ValdirTur/index.php"> <i class="bi bi-arrow-left"></i> Voltar ao ínicio</a>
     </div>
 
+    <!-- Política de privacidade (LGPD) -->
     <section class="container py-5">
         <div class="card-principal">
             <div class="card-principal-conteudo">

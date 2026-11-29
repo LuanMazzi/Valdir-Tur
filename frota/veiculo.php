@@ -3,11 +3,13 @@ require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 require_once(__DIR__ . '/../includes/galeria.php');
 
+// Página de um veículo. Pega o id da URL e busca o veículo (só se estiver ativo)
 $id = mysqli_real_escape_string($conexao, $_GET['id'] ?? '');
 $sql = "SELECT * FROM tbVeiculo WHERE idVeiculo = '$id' AND status = 'Ativo'";
 $resultado = mysqli_query($conexao, $sql);
 $veiculo = mysqli_fetch_array($resultado);
 
+// Se tiver dados por andar, mostra o bloco "Distribuição dos lugares"
 $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empty($veiculo['capacidadeSegundoAndar']));
 
 $andares = [
@@ -27,6 +29,7 @@ $andares = [
 
     <div class="container my-4 my-lg-5">
 
+        <!-- Veículo não existe ou está inativo -->
         <?php if (!$veiculo): ?>
 
             <div class="text-center py-5">
@@ -37,6 +40,7 @@ $andares = [
 
         <?php else: ?>
 
+            <!-- Caminho da página (Início > Frota > veículo) -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/ValdirTur/index.php">Início</a></li>
@@ -47,6 +51,7 @@ $andares = [
 
             <div class="row g-4 g-lg-5">
 
+                <!-- Esquerda: galeria, descrição e lugares por andar -->
                 <div class="col-lg-7">
                     <?php galeriaMidia(midiaLista($veiculo['midia']), $veiculo['nomeIdentificacao'], 'galeriaVeiculo'); ?>
 
@@ -75,6 +80,7 @@ $andares = [
                     <?php endif; ?>
                 </div>
 
+                <!-- Direita: resumo que fica fixo ao rolar a página -->
                 <div class="col-lg-5">
                     <div class="sticky-lg-top" style="top: 1.5rem;">
                         <div class="bg-white border rounded-3 shadow-sm p-4">
@@ -96,6 +102,7 @@ $andares = [
 
                             <hr>
 
+                            <!-- Tipo, ano e leito -->
                             <ul class="list-unstyled mb-0 d-grid gap-3">
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-bus-front text-primary fs-5"></i>

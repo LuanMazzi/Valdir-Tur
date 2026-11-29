@@ -1,11 +1,15 @@
 <?php
 session_start();
 
+// Edição de funcionário
+
+// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
+// Configurações, banco e as funções de validação
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-cpf.php');
@@ -14,8 +18,10 @@ require_once(__DIR__ . '/../../includes/validar-idade.php');
 
 $erro = "";
 $sucesso = false;
+// Id do funcionário: vem pela URL (?id=) ou pelo formulário ao salvar
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
+// Quando clica em Salvar: pega os dados do formulário
 if (isset($_POST['salvar'])) {
     $id             = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $nome           = mysqli_real_escape_string($conexao, $_POST['nome'] ?? '');
@@ -35,12 +41,14 @@ if (isset($_POST['salvar'])) {
     $numero         = mysqli_real_escape_string($conexao, $_POST['numero'] ?? '');
     $status         = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
+    // Senha em branco = mantém a senha atual. Se digitar uma nova, salva com hash
     $senhaSql = "";
     if ($senhaPost !== '') {
         $senhaHash = mysqli_real_escape_string($conexao, password_hash($senhaPost, PASSWORD_DEFAULT));
         $senhaSql = "`senha` = '$senhaHash',";
     }
 
+    // Comando que atualiza no banco
     $sql = "UPDATE `tbfuncionario` SET
         `nome` = '$nome',
         `sobrenome` = '$sobrenome',
@@ -60,6 +68,7 @@ if (isset($_POST['salvar'])) {
         `status` = '$status'
         WHERE `idFuncionario` = '$id'";
 
+    // Validações antes de gravar (RG, telefone, CEP, CPF, idade e senha)
     if (($_POST['RG'] ?? '') !== '' && !validarRG($_POST['RG'])) {
         $erro = "RG inválido. Digite só números (o último pode ser X), de 5 a 14 caracteres.";
     } elseif (!validarTelefone($_POST['telefone'] ?? '')) {
@@ -86,15 +95,18 @@ if (isset($_POST['salvar'])) {
     }
 }
 
+// Busca o funcionário pra preencher o formulário
 $idBusca = mysqli_real_escape_string($conexao, $id);
 $sql = "SELECT * FROM tbfuncionario WHERE idFuncionario = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $funcionario = mysqli_fetch_array($resultado);
 
+// Se deu erro, mostra o que a pessoa tinha digitado
 if ($erro !== "") {
     $funcionario = array_merge($funcionario, $_POST);
 }
 
+// Estados e funções pros selects
 $ufs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
 $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
 ?>
@@ -107,6 +119,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -125,6 +138,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
+                <!-- Id escondido pra saber qual funcionário salvar -->
                 <input type="hidden" name="id" value="<?= $funcionario['idFuncionario'] ?>">
 
                 <div class="row">
@@ -166,6 +180,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                                 <input class="form-control" type="text" name="RG" id="campoRG" oninput="this.value = this.value.replace(/[^0-9Xx]/g, '').toUpperCase()" maxlength="14" inputmode="text"
                                     value="<?= $semRG ? '' : htmlspecialchars($funcionario['RG'] ?? '') ?>" <?= $semRG ? 'disabled' : 'required' ?>>
                                 <div class="form-check mt-1">
+                                    <!-- Marcando "não usar RG", o campo de RG fica desativado -->
                                     <input class="form-check-input" type="checkbox" name="semRG" id="semRG"
                                         <?= $semRG ? 'checked' : '' ?>
                                         onchange="const campoRG = document.getElementById('campoRG'); campoRG.disabled = this.checked; campoRG.required = !this.checked; if (this.checked) campoRG.value = '';">
@@ -193,6 +208,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                             </div>
                         </div>
 
+                        <!-- Endereço -->
                         <div class="card-principal mt-4">
                             <div class="card-principal-conteudo">
                                 <strong><label>Endereço</label></strong> <br>
@@ -242,6 +258,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                     </div>
 
                     <div class="col-lg-4 col-md-12">
+                        <!-- Status (fica fixo do lado ao rolar) -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -259,6 +276,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                 </div>
             </form>
         </section>
+        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

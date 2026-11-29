@@ -10,6 +10,7 @@
         <a href="/ValdirTur/index.php"> <i class="bi bi-arrow-left"></i> Voltar ao ínicio</a>
     </div>
 
+    <!-- Termos de uso do site -->
     <section class="container py-5">
         <div class="card-principal">
             <div class="card-principal-conteudo">

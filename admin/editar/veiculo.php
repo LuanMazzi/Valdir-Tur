@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Edição de veículo da frota
+
+// Se não estiver logado, volta pro login
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
@@ -11,8 +14,10 @@ require_once(__DIR__ . '/../../config/conexao.php');
 
 $erro = "";
 $sucesso = false;
+// Id do veículo: vem pela URL ou pelo formulário ao salvar
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
+// Quando clica em Salvar: pega os dados do formulário
 if (isset($_POST['salvar'])) {
     $id = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $tipoVeiculo = mysqli_real_escape_string($conexao, $_POST['tipoVeiculo'] ?? '');
@@ -30,16 +35,19 @@ if (isset($_POST['salvar'])) {
     $leitoSegundoAndar = mysqli_real_escape_string($conexao, $_POST['leitoSegundoAndar'] ?? '');
     $status = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
+    // Limpa os campos que não fazem sentido pro tipo de veículo
     if (isset($_POST['doisAndares'])) {
         $tipoLeito = '';
     } else {
         $capacidadePrimeiroAndar = $capacidadeSegundoAndar = $leitoPrimeiroAndar = $leitoSegundoAndar = '';
     }
 
+    // Fotos que a pessoa deixou na tela
     $midiasMantidas = isset($_POST['midias_existentes']) && is_array($_POST['midias_existentes'])
         ? array_filter(array_map('basename', $_POST['midias_existentes']))
         : [];
 
+    // Upload das fotos e vídeos: só aceita esses formatos
     $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'];
     $nomesMidia = [];
     $diretorio = __DIR__ . '/../../assets/uploads/';
@@ -54,6 +62,7 @@ if (isset($_POST['salvar'])) {
                 $erro = "Tipo de arquivo não permitido. Envie apenas imagens ou vídeos.";
                 break;
             }
+            // Troca caracteres estranhos do nome e coloca a hora na frente, pra nunca repetir nome
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
             $nomeSalvo = time() . "_" . $posicao . "_" . $nomeSeguro;
             if (move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo)) {
@@ -62,6 +71,7 @@ if (isset($_POST['salvar'])) {
         }
     }
 
+    // Tudo certo: atualiza no banco
     if ($erro === "") {
         $todasMidias = array_merge($midiasMantidas, $nomesMidia);
         $midiaFinalEscaped = mysqli_real_escape_string($conexao, implode(',', $todasMidias));
@@ -104,20 +114,24 @@ if (isset($_POST['salvar'])) {
     }
 }
 
+// Busca o veículo pra preencher o formulário
 $idBusca = mysqli_real_escape_string($conexao, $id);
 
 $sql = "SELECT * FROM tbVeiculo WHERE idVeiculo = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $veiculo = mysqli_fetch_array($resultado) ?: [];
 
+// Se deu erro, mostra o que a pessoa tinha digitado
 if ($erro !== "") {
     $veiculo = array_merge($veiculo, $_POST);
 }
 
+// É de 2 andares? Ao salvar, vale o que foi marcado. Ao abrir, olha se tem dados por andar
 $doisAndares = isset($_POST['salvar'])
     ? isset($_POST['doisAndares'])
     : (!empty($veiculo['capacidadePrimeiroAndar']) || !empty($veiculo['capacidadeSegundoAndar']) || !empty($veiculo['leitoPrimeiroAndar']) || !empty($veiculo['leitoSegundoAndar']));
 
+// Fotos que já estão salvas, pra mostrar na tela
 $midiasIniciais = !empty($veiculo['midia'])
     ? array_values(array_filter(explode(',', $veiculo['midia'])))
     : [];
@@ -129,6 +143,7 @@ $midiasIniciais = !empty($veiculo['midia'])
 
 <body class="d-flex flex-nowrap" style="background-color: #f1f1f1">
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- Menu lateral do painel -->
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
@@ -148,6 +163,7 @@ $midiasIniciais = !empty($veiculo['midia'])
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
+                <!-- Id escondido pra saber qual veículo salvar -->
                 <input type="hidden" name="id" value="<?= htmlspecialchars($veiculo['idVeiculo'] ?? '') ?>">
 
                 <div class="row">
@@ -289,17 +305,20 @@ $midiasIniciais = !empty($veiculo['midia'])
         </section>
 
         <script>
+            // Fotos e vídeos: mostra as que já estavam salvas e as novas escolhidas
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
             const inputsMidiasExistentes = document.getElementById('inputsMidiasExistentes');
             const caminhoUploads = '/ValdirTur/assets/uploads/';
             const extensoesVideo = ['mp4', 'mov', 'avi', 'webm'];
 
+            // As que já estavam salvas vêm do PHP
             let midiasSalvas = <?= json_encode($midiasIniciais, JSON_UNESCAPED_UNICODE) ?>;
             let arquivosNovos = [];
 
             fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
+                    // Não deixa o mesmo arquivo entrar duas vezes
                     const jaExiste = arquivosNovos.some(
                         arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
@@ -310,16 +329,19 @@ $midiasIniciais = !empty($veiculo['midia'])
                 renderizarTudo();
             });
 
+            // Tira uma foto que já estava salva (ela é apagada quando salvar)
             function removerMidiaSalva(posicao) {
                 midiasSalvas.splice(posicao, 1);
                 renderizarTudo();
             }
 
+            // Tira uma foto nova da lista
             function removerArquivoNovo(posicao) {
                 arquivosNovos.splice(posicao, 1);
                 renderizarTudo();
             }
 
+            // Monta o quadradinho de prévia com o botão X
             function criarCardMidia({ caminhoImagem, ehVideo, nomeTexto, aoRemover }) {
                 const card = document.createElement('div');
                 card.className = 'border rounded p-2 bg-white position-relative d-flex flex-column align-items-center';
@@ -358,6 +380,7 @@ $midiasIniciais = !empty($veiculo['midia'])
                 return card;
             }
 
+            // Atualiza o campo de upload, os campos escondidos das fotos mantidas e as prévias
             function renderizarTudo() {
                 const dataTransfer = new DataTransfer();
                 arquivosNovos.forEach(arquivo => dataTransfer.items.add(arquivo));
@@ -402,6 +425,8 @@ $midiasIniciais = !empty($veiculo['midia'])
         </script>
 
         <script>
+            // Troca entre os campos de 1 andar e de 2 andares.
+            // Os campos escondidos ficam desativados pra não irem no formulário.
             const checkAndares = document.getElementById('doisAndares');
             const blocoTipoLeito = document.getElementById('blocoTipoLeito');
             const blocoAndares = document.getElementById('blocoAndares');
@@ -418,7 +443,9 @@ $midiasIniciais = !empty($veiculo['midia'])
             alternarAndares();
         </script>
 
+        <!-- Tags e nome do arquivo no upload -->
         <script src="/ValdirTur/assets/js/script.js"></script>
+        <!-- Avisa se tentar sair da página sem salvar -->
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

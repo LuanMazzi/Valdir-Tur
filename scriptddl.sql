@@ -1,6 +1,8 @@
+-- Criação do banco e das tabelas
 CREATE DATABASE bdValdirTur;
 USE bdValdirTur;
 
+-- Veículos da frota (midia = fotos e vídeos separados por vírgula)
 CREATE TABLE tbVeiculo (
     idVeiculo INT PRIMARY KEY AUTO_INCREMENT,
     tipoVeiculo VARCHAR(20) NOT NULL,
@@ -20,6 +22,7 @@ CREATE TABLE tbVeiculo (
     status VARCHAR(100) NOT NULL
 );
 
+-- Funcionários (também são quem faz login no painel)
 CREATE TABLE tbFuncionario (
     idFuncionario INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(250) NOT NULL,
@@ -40,21 +43,25 @@ CREATE TABLE tbFuncionario (
     status VARCHAR(100) NOT NULL
 );
 
+-- Clientes: pessoa física (PF) ou empresa (PJ)
 CREATE TABLE tbCliente (
     idCliente INT PRIMARY KEY AUTO_INCREMENT,
     tipoCliente VARCHAR(100) NOT NULL,
 
+    -- Pessoa física
     nome VARCHAR(250) NULL,
     sobrenome VARCHAR(250) NULL,
     dataNascimento DATE NULL,
     CPF VARCHAR(14) NULL UNIQUE,
     RG VARCHAR(14),
 
+    -- Pessoa jurídica
     razaoSocial VARCHAR(150) NULL,
     nomeFantasia VARCHAR(150) NULL,
     nomeResponsavel VARCHAR(150) NULL,
     CNPJ VARCHAR(18) NULL UNIQUE,
 
+    -- Comum aos dois
     email VARCHAR(150) NOT NULL,
     telefone VARCHAR(15) NOT NULL,
     cidade VARCHAR(100) NOT NULL,
@@ -66,6 +73,7 @@ CREATE TABLE tbCliente (
     status VARCHAR(100) NOT NULL
 );
 
+-- Pacotes de viagem
 CREATE TABLE tbPacote (
     idPacote INT PRIMARY KEY AUTO_INCREMENT,
     nomePacote VARCHAR(150) NOT NULL,
@@ -86,6 +94,7 @@ CREATE TABLE tbPacote (
     status VARCHAR(100) NOT NULL
 );
 
+-- Fretamentos (aluguel de um ônibus pra um grupo)
 CREATE TABLE tbFretamento (
     idFretamento INT PRIMARY KEY AUTO_INCREMENT,
     idVeiculo INT,
@@ -112,6 +121,7 @@ CREATE TABLE tbFretamento (
         REFERENCES tbFuncionario (idFuncionario)
 );
 
+-- Vendas (podem ser de um pacote ou de um fretamento)
 CREATE TABLE tbVenda (
     idVenda INT PRIMARY KEY AUTO_INCREMENT,
     dataVenda DATE NOT NULL,

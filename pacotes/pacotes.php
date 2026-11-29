@@ -2,6 +2,7 @@
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 
+// Lista de pacotes: só os ativos, do mais próximo pro mais distante
 $sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataHoraSaida ASC";
 $resultado = mysqli_query($conexao, $sql);
 ?>
@@ -16,6 +17,7 @@ $resultado = mysqli_query($conexao, $sql);
     <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
     <div class="container">
+        <!-- Faixa azul do topo -->
         <div class="card-hero mt-3 mb-3">
             <div class="card-hero-content">
                 Nossos Pacotes
@@ -25,6 +27,7 @@ $resultado = mysqli_query($conexao, $sql);
         <?php if (mysqli_num_rows($resultado) === 0): ?>
             <p class="text-center text-muted">Nenhum pacote disponível no momento.</p>
         <?php else: ?>
+            <!-- Um card pra cada pacote, com a primeira foto como capa -->
             <?php while ($pacote = mysqli_fetch_array($resultado)): ?>
                 <?php $imagemCapa = midiaPrimeiraImagem($pacote['midia']); ?>
                 <div class="container card overflow-hidden p-0 shadow-sm mt-3" style="border-radius: 26px;">
@@ -39,6 +42,7 @@ $resultado = mysqli_query($conexao, $sql);
                                     <?= date('d/m/Y', strtotime($pacote['dataHoraSaida'])) ?>
                                 </span>
                             <?php endif; ?>
+                            <!-- Selo de parceria -->
                             <?php if ($pacote['pacoteParceiro'] !== 'Não'): ?>
                                 <span class="badge rounded-pill bg-success">Parceria: <?= htmlspecialchars($pacote['pacoteParceiro']) ?></span>
                             <?php endif; ?>

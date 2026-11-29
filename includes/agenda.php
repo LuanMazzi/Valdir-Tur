@@ -1,11 +1,18 @@
 <?php
+// Agenda dos ônibus: não deixa o mesmo veículo em dois fretamentos ao mesmo tempo.
+
+// Só esses status ocupam o ônibus. Orçamento, rascunho e cancelado não reservam nada.
 const STATUS_QUE_BLOQUEIAM = ['Aprovado', 'Em andamento', 'Concluído'];
 
+// Procura se o veículo já tem outro fretamento nesse período.
+// Se tiver, devolve esse fretamento. Se estiver livre, devolve null.
+// $ignorarId serve na edição, pra não dar conflito com o próprio fretamento.
 function buscarConflitoAgenda($conexao, $idVeiculo, $saida, $retorno, $ignorarId = 0)
 {
     $inicio = strtotime($saida);
     $fim    = strtotime($retorno);
 
+    // Datas inválidas ou sem veículo: não tem o que conferir
     if (!$inicio || !$fim || $fim <= $inicio || !(int) $idVeiculo) {
         return null;
     }
@@ -16,6 +23,8 @@ function buscarConflitoAgenda($conexao, $idVeiculo, $saida, $retorno, $ignorarId
     $retornoSql = date('Y-m-d H:i:s', $fim);
     $statusSql  = "'" . implode("','", STATUS_QUE_BLOQUEIAM) . "'";
 
+    // Dá conflito quando o outro fretamento começa antes do nosso terminar
+    // e termina depois do nosso começar (ou seja, as datas se cruzam)
     $sql = "SELECT fretamento.idFretamento, fretamento.destino, fretamento.dataHoraSaida, fretamento.dataHoraRetorno, veiculo.nomeIdentificacao
             FROM tbFretamento fretamento
             JOIN tbVeiculo veiculo ON veiculo.idVeiculo = fretamento.idVeiculo
@@ -29,6 +38,7 @@ function buscarConflitoAgenda($conexao, $idVeiculo, $saida, $retorno, $ignorarId
     return mysqli_fetch_assoc(mysqli_query($conexao, $sql)) ?: null;
 }
 
+// Monta o texto do aviso, ex: "O veículo X já está reservado de ... até ..."
 function mensagemConflitoAgenda($conflito)
 {
     return sprintf(
@@ -41,6 +51,8 @@ function mensagemConflitoAgenda($conflito)
     );
 }
 
+// Usada na hora de salvar. Confere as datas e se o ônibus está livre.
+// Devolve o texto do erro, ou '' se estiver tudo certo.
 function validarAgendaFretamento($conexao, $idVeiculo, $saida, $retorno, $status, $ignorarId = 0)
 {
     $inicio = strtotime($saida);
@@ -54,6 +66,7 @@ function validarAgendaFretamento($conexao, $idVeiculo, $saida, $retorno, $status
         return 'A data de retorno deve ser depois da data de saída.';
     }
 
+    // Se não for aprovado (ex: só um orçamento), pode salvar mesmo com conflito
     if (!in_array($status, STATUS_QUE_BLOQUEIAM, true)) {
         return '';
     }

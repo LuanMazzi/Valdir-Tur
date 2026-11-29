@@ -19,18 +19,17 @@ $dataFim    = trim($_GET['dataFim'] ?? date('Y-m-d'));
 $dataInicioRelatorio = mysqli_real_escape_string($conexao, $dataInicio);
 $dataFimRelatorio    = mysqli_real_escape_string($conexao, $dataFim);
 
-// Filtro de situação. Venda e fretamento usam status diferentes,
-// então cada opção tem a lista de status de cada um (null = todos)
-$situacoes = [
+// Filtro de status
+$listaStatus = [
     'prontos'    => ['Prontos',    ['Concluído'],                ['Aprovado']],
     'pendentes'  => ['Pendentes',  ['Em andamento'],             ['Orçamento', 'Rascunho']],
     'cancelados' => ['Cancelados', ['Cancelado'],                ['Cancelado']],
     'todos'      => ['Todos',      null,                         null],
 ];
 
-$situacao = $_GET['situacao'] ?? 'prontos';
-if (!isset($situacoes[$situacao])) {
-    $situacao = 'prontos';
+$status = $_GET['status'] ?? 'prontos';
+if (!isset($listaStatus[$status])) {
+    $status = 'prontos';
 }
 
 // Monta o pedaço do SQL que filtra pelo status
@@ -43,8 +42,8 @@ function filtroStatus($coluna, $lista)
     return " AND $coluna IN ('" . implode("','", $lista) . "')";
 }
 
-$filtroVenda      = filtroStatus('venda.status', $situacoes[$situacao][1]);
-$filtroFretamento = filtroStatus('fretamento.status', $situacoes[$situacao][2]);
+$filtroVenda      = filtroStatus('venda.status', $listaStatus[$status][1]);
+$filtroFretamento = filtroStatus('fretamento.status', $listaStatus[$status][2]);
 
 // Vendas do período, com o nome do cliente
 $sqlVendas = "SELECT
@@ -95,7 +94,7 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 <h3><strong>Relatórios</strong></h3>
             </div>
 
-            <!-- Filtros (trocar a situação já recarrega o relatório) -->
+            <!-- Filtros  -->
             <form method="GET" class="d-flex align-items-end gap-2 mt-3 flex-wrap">
                 <div>
                     <label class="form-label mb-1">De</label>
@@ -106,10 +105,10 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                     <input type="date" class="form-control" name="dataFim" value="<?= htmlspecialchars($dataFim) ?>">
                 </div>
                 <div>
-                    <label class="form-label mb-1">Situação</label>
-                    <select class="form-select" name="situacao" onchange="this.form.submit()">
-                        <?php foreach ($situacoes as $codigoSituacao => $dadosSituacao): ?>
-                            <option value="<?= $codigoSituacao ?>" <?= $situacao === $codigoSituacao ? 'selected' : '' ?>><?= $dadosSituacao[0] ?></option>
+                    <label class="form-label mb-1">Status</label>
+                    <select class="form-select" name="status" onchange="this.form.submit()">
+                        <?php foreach ($listaStatus as $codigoStatus => $dadosStatus): ?>
+                            <option value="<?= $codigoStatus ?>" <?= $status === $codigoStatus ? 'selected' : '' ?>><?= $dadosStatus[0] ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -129,7 +128,7 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 <div class="col-md-6">
                     <div class="card-desenho h-100">
                         <div class="card-informacoes">
-                            <p><strong>Vendas no período (<?= strtolower($situacoes[$situacao][0]) ?>)</strong></p>
+                            <p><strong>Vendas no período (<?= strtolower($listaStatus[$status][0]) ?>)</strong></p>
                             <h1 class="numero-total">R$ <?= number_format((float) $resumoVendas['soma'], 2, ',', '.') ?></h1>
                             <small><?= (int) $resumoVendas['total'] ?> venda(s)</small>
                         </div>
@@ -138,7 +137,7 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 <div class="col-md-6">
                     <div class="card-desenho h-100">
                         <div class="card-informacoes">
-                            <p><strong>Fretamentos no período (<?= strtolower($situacoes[$situacao][0]) ?>)</strong></p>
+                            <p><strong>Fretamentos no período (<?= strtolower($listaStatus[$status][0]) ?>)</strong></p>
                             <h1 class="numero-total">R$ <?= number_format((float) $resumoFretamentos['soma'], 2, ',', '.') ?></h1>
                             <small><?= (int) $resumoFretamentos['total'] ?> fretamento(s)</small>
                         </div>

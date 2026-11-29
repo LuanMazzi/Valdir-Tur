@@ -1,17 +1,14 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
-// Excluir registro
 $erroExclusao = "";
 if (isset($_GET['excluir'])) {
     $id = mysqli_real_escape_string($conexao, $_GET['excluir']);
@@ -19,12 +16,11 @@ if (isset($_GET['excluir'])) {
         mysqli_query($conexao, "DELETE FROM tbVeiculo WHERE idVeiculo = '$id'");
         header('Location: veiculos.php');
         exit;
-    } catch (mysqli_sql_exception $e) {
+    } catch (mysqli_sql_exception $erro) {
         $erroExclusao = "Não é possível excluir: este veículo está vinculado a um ou mais fretamentos. Altere o status para Inativo em vez de excluir.";
     }
 }
 
-// Busca
 $busca = trim($_GET['busca'] ?? '');
 $where = "";
 if ($busca !== "") {
@@ -32,10 +28,10 @@ if ($busca !== "") {
     $where = "WHERE nomeIdentificacao LIKE '%$buscaTabela%' OR placa LIKE '%$buscaTabela%' OR tipoVeiculo LIKE '%$buscaTabela%'";
 }
 
-// Lista de registros
 $sql = "select * from tbVeiculo $where";
 $resultado = mysqli_query($conexao, $sql);
 ?>
+
 <!DOCTYPE html>
 <html lang="pt_BR">
 <title>Veículos</title>
@@ -47,83 +43,76 @@ $resultado = mysqli_query($conexao, $sql);
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
-    <section class="container py-5">
+        <section class="container py-5">
 
-        <div class="d-flex align-items-center">
-            <!-- <button type="button" class="botao-voltar" onclick="window.location.href='../adminvt.php'">
-                <i class="bi bi-bus-front-fill fs-4"></i>
-            </button>
-            <i class="bi bi-arrow-right-short"></i> -->
-            <h3><strong>Veículos</strong></h3>
+            <div class="d-flex align-items-center">
+                <h3><strong>Veículos</strong></h3>
 
-            <a href="../cadastro/veiculo.php" class="ms-auto text-decoration-none">
-                <button class="btn btn-dark" type="button">Adicionar veículo</button>
-            </a>
-        </div>
-
-        <?php if ($erroExclusao !== ""): ?>
-            <div class="alert alert-danger mt-3"><?= htmlspecialchars($erroExclusao) ?></div>
-        <?php endif; ?>
-
-        <!-- Campo de busca -->
-        <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
-            <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
-            <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
-        </form>
-
-        <?php if (mysqli_num_rows($resultado) === 0): ?>
-            <!-- Sem registros: só a mensagem -->
-            <div class="text-center text-muted py-5">
-                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                <?= $busca !== '' ? 'Nenhum resultado para "' . htmlspecialchars($busca) . '".' : 'Nenhum veículo cadastrado.' ?>
+                <a href="../cadastro/veiculo.php" class="ms-auto text-decoration-none">
+                    <button class="btn btn-dark" type="button">Adicionar veículo</button>
+                </a>
             </div>
-        <?php else: ?>
-        <div class="row mt-3">
-            <!-- Tabela -->
-            <div class="col-md-12">
-                <div class="card-principal">
-                    <div class="card-principal-conteudo">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">N°</th>
-                                    <th scope="col">Nome</th>
-                                    <th scope="col">Tipo</th>
-                                    <th scope="col">Placa</th>
-                                    <th scope="col">Ano</th>
-                                    <th scope="col">Status</th>
-                                    <th scope="col">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                                                    <?php while ($linha = mysqli_fetch_array($resultado)) { ?>
+
+            <?php if ($erroExclusao !== ""): ?>
+                <div class="alert alert-danger mt-3"><?= htmlspecialchars($erroExclusao) ?></div>
+            <?php endif; ?>
+
+            <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
+                <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
+                <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+
+            <?php if (mysqli_num_rows($resultado) === 0): ?>
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <?= $busca !== '' ? 'Nenhum resultado para "' . htmlspecialchars($busca) . '".' : 'Nenhum veículo cadastrado.' ?>
+                </div>
+            <?php else: ?>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <div class="card-principal">
+                            <div class="card-principal-conteudo">
+                                <table class="table">
+                                    <thead>
                                         <tr>
-                                            <td><?= $linha['idVeiculo'] ?></td>
-                                            <td><?= htmlspecialchars($linha['nomeIdentificacao']) ?></td>
-                                            <td><?= htmlspecialchars($linha['tipoVeiculo']) ?></td>
-                                            <td><?= htmlspecialchars($linha['placa']) ?></td>
-                                            <td><?= $linha['ano'] ?></td>
-                                            <td><?= htmlspecialchars($linha['status']) ?></td>
-                                            <td>
-                                                <a href="../editar/veiculo.php?id=<?= $linha['idVeiculo'] ?>" class="text-decoration-none">
-                                                    <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
-                                                </a>
-                                                <a href="veiculos.php?excluir=<?= $linha['idVeiculo'] ?>" class="text-decoration-none"
-                                                    onclick="return confirm('Tem certeza que deseja excluir este veículo?')">
-                                                    <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-                                                </a>
-                                            </td>
+                                            <th scope="col">N°</th>
+                                            <th scope="col">Nome</th>
+                                            <th scope="col">Tipo</th>
+                                            <th scope="col">Placa</th>
+                                            <th scope="col">Ano</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Ações</th>
                                         </tr>
-                                    <?php } ?>
-                            </tbody>
-                        </table>
+                                    </thead>
+                                    <tbody>
+                                        <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                            <tr>
+                                                <td><?= $linha['idVeiculo'] ?></td>
+                                                <td><?= htmlspecialchars($linha['nomeIdentificacao']) ?></td>
+                                                <td><?= htmlspecialchars($linha['tipoVeiculo']) ?></td>
+                                                <td><?= htmlspecialchars($linha['placa']) ?></td>
+                                                <td><?= $linha['ano'] ?></td>
+                                                <td><?= htmlspecialchars($linha['status']) ?></td>
+                                                <td>
+                                                    <a href="../editar/veiculo.php?id=<?= $linha['idVeiculo'] ?>" class="text-decoration-none">
+                                                        <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
+                                                    </a>
+                                                    <a href="veiculos.php?excluir=<?= $linha['idVeiculo'] ?>" class="text-decoration-none"
+                                                        onclick="return confirm('Tem certeza que deseja excluir este veículo?')">
+                                                        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <?php endwhile; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-<?php endif; ?>
+            <?php endif; ?>
 
-    </section>
+        </section>
     </main>
 </body>
 

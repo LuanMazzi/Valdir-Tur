@@ -1,60 +1,55 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // Tags do veículo (cadastro e edição)
     const tagContainer = document.getElementById('tagContainer');
     const tagInput = document.getElementById('tagInput');
     const tagsHidden = document.getElementById('tagsHidden');
 
     if (tagContainer && tagInput && tagsHidden) {
-
-       
         const tags = tagsHidden.value
-            ? tagsHidden.value.split(',').map(t => t.trim()).filter(Boolean)
+            ? tagsHidden.value.split(',').map(tag => tag.trim()).filter(Boolean)
             : [];
 
-        function renderTags() {
+        function exibirTags() {
             tagContainer.querySelectorAll('.tag-chip').forEach(chip => chip.remove());
 
-            tags.forEach((tag, index) => {
+            tags.forEach((tag, posicao) => {
                 const chip = document.createElement('span');
                 chip.className = 'tag-chip badge bg-secondary me-1 mb-1 d-inline-flex align-items-center';
                 chip.style.gap = '6px';
                 chip.textContent = tag;
 
-                const remove = document.createElement('i');
-                remove.className = 'bi bi-x';
-                remove.style.cursor = 'pointer';
-                remove.addEventListener('click', () => {
-                    tags.splice(index, 1);
-                    renderTags();
+                const botaoRemover = document.createElement('i');
+                botaoRemover.className = 'bi bi-x';
+                botaoRemover.style.cursor = 'pointer';
+                botaoRemover.addEventListener('click', () => {
+                    tags.splice(posicao, 1);
+                    exibirTags();
                 });
 
-                chip.appendChild(remove);
+                chip.appendChild(botaoRemover);
                 tagContainer.insertBefore(chip, tagInput);
             });
 
             tagsHidden.value = tags.join(',');
         }
 
-        
         if (tags.length) {
-            renderTags();
+            exibirTags();
         }
 
-        tagInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ',') {
-                e.preventDefault();
+        tagInput.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Enter' || evento.key === ',') {
+                evento.preventDefault();
                 const valor = tagInput.value.trim();
                 if (valor && !tags.includes(valor)) {
                     tags.push(valor);
-                    renderTags();
+                    exibirTags();
                 }
                 tagInput.value = '';
-            } else if (e.key === 'Backspace' && tagInput.value === '' && tags.length) {
+            } else if (evento.key === 'Backspace' && tagInput.value === '' && tags.length) {
                 tags.pop();
-                renderTags();
+                exibirTags();
             }
         });
-
 
         const form = tagContainer.closest('form');
         if (form) {
@@ -62,13 +57,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 const pendente = tagInput.value.trim();
                 if (pendente && !tags.includes(pendente)) {
                     tags.push(pendente);
-                    renderTags();
+                    exibirTags();
                 }
             });
         }
     }
 
-    // Texto do campo de upload de arquivos
     const fileUpload = document.getElementById('fileUpload');
     const fileUploadLabel = document.getElementById('fileUploadLabel');
 
@@ -79,5 +73,4 @@ document.addEventListener('DOMContentLoaded', function () {
                 : 'Clique para selecionar';
         });
     }
-
 });

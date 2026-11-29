@@ -8,16 +8,18 @@ $sql = "SELECT * FROM tbVeiculo WHERE idVeiculo = '$id' AND status = 'Ativo'";
 $resultado = mysqli_query($conexao, $sql);
 $veiculo = mysqli_fetch_array($resultado);
 
-// Dois andares: só mostra o bloco "Distribuição" se o veículo tiver dados por andar
 $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empty($veiculo['capacidadeSegundoAndar']));
+
+$andares = [
+    ['1º andar', 'capacidadePrimeiroAndar', 'leitoPrimeiroAndar'],
+    ['2º andar', 'capacidadeSegundoAndar', 'leitoSegundoAndar'],
+];
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-
-    <title><?= $veiculo ? htmlspecialchars($veiculo['nomeIdentificacao']) . ' - Valdir Tur' : 'Veículo não encontrado - Valdir Tur' ?></title>
+<title><?= $veiculo ? htmlspecialchars($veiculo['nomeIdentificacao']) . ' - Valdir Tur' : 'Veículo não encontrado - Valdir Tur' ?></title>
 <?php include(__DIR__ . '/../includes/head.php'); ?>
-
 
 <body>
     <?php include(ROOT . '/includes/header.php'); ?>
@@ -35,7 +37,6 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
 
         <?php else: ?>
 
-            <!-- Breadcrumb -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/ValdirTur/index.php">Início</a></li>
@@ -46,7 +47,6 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
 
             <div class="row g-4 g-lg-5">
 
-                <!-- Coluna da esquerda: galeria, descrição e distribuição dos lugares -->
                 <div class="col-lg-7">
                     <?php galeriaMidia(midiaLista($veiculo['midia']), $veiculo['nomeIdentificacao'], 'galeriaVeiculo'); ?>
 
@@ -58,7 +58,7 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
                     <?php if ($doisAndares): ?>
                         <h2 class="h4 mt-4">Distribuição dos lugares</h2>
                         <div class="row g-3">
-                            <?php foreach ([['1º andar', 'capacidadePrimeiroAndar', 'leitoPrimeiroAndar'], ['2º andar', 'capacidadeSegundoAndar', 'leitoSegundoAndar']] as [$rotulo, $capacidade, $leito]): ?>
+                            <?php foreach ($andares as [$rotulo, $capacidade, $leito]): ?>
                                 <?php if (!empty($veiculo[$capacidade])): ?>
                                     <div class="col-sm-6">
                                         <div class="border rounded-3 p-3 h-100">
@@ -75,16 +75,13 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
                     <?php endif; ?>
                 </div>
 
-                <!-- Coluna da direita: resumo fixo -->
                 <div class="col-lg-5">
                     <div class="sticky-lg-top" style="top: 1.5rem;">
                         <div class="bg-white border rounded-3 shadow-sm p-4">
 
                             <h1 class="h3 fw-bold"><?= htmlspecialchars($veiculo['nomeIdentificacao']) ?></h1>
 
-                            <!-- Comodidades -->
                             <?php if (!empty($veiculo['tags'])): ?>
-                                <!-- Mesmas etiquetas dos cartões da lista da frota -->
                                 <div class="mt-2">
                                     <?php foreach (explode(',', $veiculo['tags']) as $tag): ?>
                                         <span class="badge rounded-pill bg-primary"><?= htmlspecialchars(trim($tag)) ?></span>
@@ -92,7 +89,6 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
                                 </div>
                             <?php endif; ?>
 
-                            <!-- Capacidade em destaque -->
                             <div class="mt-3">
                                 <span class="text-secondary small">Capacidade</span>
                                 <div class="fs-2 fw-bold lh-1"><?= htmlspecialchars($veiculo['capacidadeTotal']) ?> <span class="fs-5 fw-normal">lugares</span></div>
@@ -100,7 +96,6 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
 
                             <hr>
 
-                            <!-- Especificações -->
                             <ul class="list-unstyled mb-0 d-grid gap-3">
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-bus-front text-primary fs-5"></i>
@@ -127,7 +122,6 @@ $doisAndares = $veiculo && (!empty($veiculo['capacidadePrimeiroAndar']) || !empt
                                 <?php endif; ?>
                             </ul>
 
-                            <!-- Ação -->
                             <div class="d-grid gap-2 mt-4">
                                 <a href="/ValdirTur/contato.php" class="btn btn-primary btn-lg">Pedir orçamento</a>
                                 <a href="/ValdirTur/frota" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Ver toda a frota</a>

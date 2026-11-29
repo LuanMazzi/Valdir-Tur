@@ -8,7 +8,7 @@ $resultado = mysqli_query($conexao, $sql);
 
 <!DOCTYPE html>
 <html lang="pt-BR">
- <title>Frota - Valdir Tur</title>
+<title>Frota - Valdir Tur</title>
 <?php include(__DIR__ . '/../includes/head.php'); ?>
 
 <body>
@@ -26,6 +26,7 @@ $resultado = mysqli_query($conexao, $sql);
             <p class="text-center text-muted">Nenhum veículo disponível.</p>
         <?php else: ?>
             <?php while ($veiculo = mysqli_fetch_array($resultado)): ?>
+                <?php $imagemCapa = midiaPrimeiraImagem($veiculo['midia']); ?>
                 <div class="container card overflow-hidden p-0 shadow-sm mt-3" style="border-radius: 26px;">
                     <div class="row align-items-center g-0">
                         <div class="col-md-5 p-4 p-lg-5">
@@ -43,8 +44,7 @@ $resultado = mysqli_query($conexao, $sql);
                             </div>
                         </div>
                         <div class="col-md-7">
-                            <?php $imgCapa = midiaPrimeiraImagem($veiculo['midia']); ?>
-                            <img src="<?= $imgCapa ? '/ValdirTur/assets/uploads/' . htmlspecialchars($imgCapa) : '/ValdirTur/assets/img/veiculo-padrao.jpg' ?>"
+                            <img src="<?= $imagemCapa ? '/ValdirTur/assets/uploads/' . htmlspecialchars($imagemCapa) : '/ValdirTur/assets/img/veiculo-padrao.jpg' ?>"
                                 class="img-fluid w-100 h-100" alt="<?= htmlspecialchars($veiculo['nomeIdentificacao']) ?>"
                                 style="height: 100%; min-height: 300px; object-fit: cover; display: block;">
                         </div>

@@ -8,7 +8,6 @@ $sql = "SELECT * FROM tbpacote WHERE idPacote = '$id' AND status = 'Ativo'";
 $resultado = mysqli_query($conexao, $sql);
 $pacote = mysqli_fetch_array($resultado);
 
-// Converte a duração (HH:MM:SS) em texto
 $duracaoTexto = '';
 if ($pacote && $pacote['duracaoViagem']) {
     [$horasTotal, $minutos] = array_map('intval', explode(':', $pacote['duracaoViagem']));
@@ -17,7 +16,6 @@ if ($pacote && $pacote['duracaoViagem']) {
     $duracaoTexto = ($dias > 0 ? "$dias dia(s) " : '') . ($horasRestantes > 0 || $dias === 0 ? "$horasRestantes hora(s)" : '');
 }
 
-// Vagas, valor da parcela e se a viagem já passou
 if ($pacote) {
     $vagas = (int) $pacote['vagasDisponiveis'];
     $preco = (float) $pacote['preco'];
@@ -49,7 +47,6 @@ if ($pacote) {
 
         <?php else: ?>
 
-            <!-- Caminho da página -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/ValdirTur/index.php">Início</a></li>
@@ -60,7 +57,6 @@ if ($pacote) {
 
             <div class="row g-4 g-lg-5">
 
-                <!-- Coluna da esquerda: galeria e descrição -->
                 <div class="col-lg-7">
                     <?php galeriaMidia(midiaLista($pacote['midia']), $pacote['nomePacote'], 'galeriaPacote'); ?>
 
@@ -69,7 +65,6 @@ if ($pacote) {
                         <p class="text-secondary"><?= nl2br(htmlspecialchars($pacote['descricaoLonga'])) ?></p>
                     <?php endif; ?>
 
-                    <!-- Mapa do destino (só ilustrativo) -->
                     <?php if (trim((string) $pacote['destino']) !== ''): ?>
                         <h2 class="h4 mt-4">Destino no mapa</h2>
                         <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="max-height: 450px;">
@@ -80,12 +75,10 @@ if ($pacote) {
                     <?php endif; ?>
                 </div>
 
-                <!-- Coluna da direita: resumo fixo -->
                 <div class="col-lg-5">
                     <div class="sticky-lg-top" style="top: 1.5rem;">
                         <div class="bg-white border rounded-3 shadow-sm p-4">
 
-                            <!-- Mesmas etiquetas dos cartões da lista de pacotes -->
                             <div class="mb-2">
                                 <span class="badge rounded-pill bg-primary"><?= htmlspecialchars($pacote['destino']) ?></span>
                                 <?php if ($pacote['dataHoraSaida']): ?>
@@ -100,20 +93,18 @@ if ($pacote) {
 
                             <h1 class="h3 fw-bold"><?= htmlspecialchars($pacote['nomePacote']) ?></h1>
 
-                            <!-- Preço -->
                             <div class="mt-3">
                                 <span class="text-secondary small">A partir de</span>
                                 <div class="fs-2 fw-bold lh-1">R$ <?= number_format($preco, 2, ',', '.') ?></div>
                                 <div class="text-secondary small mt-1">
                                     por pessoa<?php if ($valorParcela > 0): ?>
                                     · ou <?= $parcelas ?>x de R$ <?= number_format($valorParcela, 2, ',', '.') ?><?= $juros > 0 ? ' com juros' : ' sem juros' ?>
-                                <?php endif; ?>
+                                    <?php endif; ?>
                                 </div>
                             </div>
 
                             <hr>
 
-                            <!-- Dados rápidos da viagem -->
                             <ul class="list-unstyled mb-0 d-grid gap-3">
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-calendar-event text-primary fs-5"></i>
@@ -128,20 +119,14 @@ if ($pacote) {
                                         <div class="small text-secondary">Retorno</div>
                                         <?= $pacote['dataHoraRetorno'] ? date('d/m/Y \à\s H:i', strtotime($pacote['dataHoraRetorno'])) : 'A definir' ?>
                                     </div>
-
-
-
                                 </li>
-
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-clock text-primary fs-5"></i>
                                     <div>
                                         <div class="small text-secondary">Duração da Viagem</div>
                                         <?php if ($duracaoTexto): ?><?= htmlspecialchars($duracaoTexto) ?><?php endif; ?>
                                     </div>
-
                                 </li>
-
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-signpost-split text-primary fs-5"></i>
                                     <div>
@@ -164,7 +149,6 @@ if ($pacote) {
                                 </li>
                             </ul>
 
-                            <!-- Ação -->
                             <div class="d-grid mt-4">
                                 <?php if ($jaPassou): ?>
                                     <button class="btn btn-secondary btn-lg" type="button" disabled>Viagem já realizada</button>
@@ -176,7 +160,6 @@ if ($pacote) {
                             </div>
                         </div>
                     </div>
-
                 </div>
 
             </div>

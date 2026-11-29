@@ -1,19 +1,16 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 require_once(__DIR__ . '/../includes/agenda.php');
 require_once(__DIR__ . '/../includes/validar-data.php');
 
-// Devolve o valor digitado (mantém os dados no formulário após um erro)
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
@@ -24,9 +21,7 @@ if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Fretamento cadastrado com sucesso!</div>";
 }
 
-// Salvar: recebe os dados do formulário e grava no banco
 if (isset($_POST['salvar'])) {
-
     $idVeiculo              = mysqli_real_escape_string($conexao, $_POST['idVeiculo'] ?? '');
     $idCliente              = mysqli_real_escape_string($conexao, $_POST['idCliente'] ?? '');
     $idFuncionario          = mysqli_real_escape_string($conexao, $_POST['idFuncionario'] ?? '');
@@ -44,7 +39,6 @@ if (isset($_POST['salvar'])) {
     $qtdPassageiros         = mysqli_real_escape_string($conexao, $_POST['qtdPassageiros'] ?? '0');
     $status                 = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Comando SQL
     $sql = "INSERT INTO `tbFretamento` (
         `idVeiculo`, `idCliente`, `idFuncionario`, `cidadeOrigem`, `locaisEmbarque`, `dataHoraSaida`,
         `destino`, `dataHoraRetorno`, `valorCombustivel`, `qtdKm`, `valorKm`, `consumoCombustivel`, `preco`, `valorSinal`, `qtdPassageiros`, `status`
@@ -53,7 +47,6 @@ if (isset($_POST['salvar'])) {
         '$destino', '$dataHoraRetorno', '$valorCombustivel', '$qtdKm', '$valorKm', '$consumoCombustivel', '$preco', '$valorSinal', '$qtdPassageiros', '$status'
     )";
 
-    // Validações: datas, agenda do veículo e sinal
     $erro = validarAgendaFretamento($conexao, $_POST['idVeiculo'] ?? 0, $_POST['dataHoraSaida'] ?? '', $_POST['dataHoraRetorno'] ?? '', $_POST['status'] ?? '');
 
     if ($erro === '' && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
@@ -72,8 +65,8 @@ if (isset($_POST['salvar'])) {
 
             header('Location: fretamento.php?sucesso=1');
             exit;
-        } catch (mysqli_sql_exception $e) {
-            $mensagem = "<div class='alert alert-danger'>Erro ao cadastrar: " . htmlspecialchars($e->getMessage()) . "</div>";
+        } catch (mysqli_sql_exception $excecao) {
+            $mensagem = "<div class='alert alert-danger'>Erro ao cadastrar: " . htmlspecialchars($excecao->getMessage()) . "</div>";
         }
     }
 }
@@ -105,18 +98,14 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 <?= $mensagem ?>
 
                 <div class="row">
-                    <!-- Coluna da esquerda -->
                     <div class="col-lg-8 col-md-12">
-                        <!-- Card: Dados do fretamento -->
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
                                 <div class="d-flex align-items-center">
                                     <strong><label>Cliente</label></strong>
-
                                     <a href="cadastro/cliente.php" class="ms-auto text-decoration-none">
                                         <button class="btn btn-sm btn-dark my-1" type="button"><i class="bi bi-plus-circle"></i></button>
                                     </a>
-
                                 </div>
 
                                 <select class="form-select" name="idCliente" required>
@@ -129,11 +118,9 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 
                                 <div class="d-flex align-items-center">
                                     <strong><label class="d-block pt-3">Veículo</label></strong>
-
                                     <a href="cadastro/veiculo.php" class="ms-auto text-decoration-none">
                                         <button class="btn btn-sm btn-dark my-1" type="button"><i class="bi bi-plus-circle"></i></button>
                                     </a>
-
                                 </div>
 
                                 <select class="form-select" name="idVeiculo" required>
@@ -147,11 +134,9 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 
                                 <div class="d-flex align-items-center">
                                     <strong><label class="d-block pt-3">Funcionário responsável</label></strong>
-
                                     <a href="cadastro/funcionario.php" class="ms-auto text-decoration-none">
                                         <button class="btn btn-sm btn-dark my-1" type="button"><i class="bi bi-plus-circle"></i></button>
                                     </a>
-
                                 </div>
 
                                 <select class="form-select" name="idFuncionario" required>
@@ -194,7 +179,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                     </div>
                                 </div>
 
-                                <!-- Aviso de disponibilidade do veículo -->
                                 <div id="avisoAgenda" class="d-none"></div>
 
                                 <div class="row">
@@ -224,13 +208,11 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                             <span class="input-group-text">R$</span>
                                             <input type="number" id="valorKm" class="form-control" name="valorKm" step="0.01" min="0" placeholder="0,00" oninput="calcularValores()" value="<?= valor('valorKm') ?>">
                                         </div>
-                                        <!-- <small class="text-muted">Orçamento = km × valor do km</small> -->
                                     </div>
                                 </div>
                                 <small class="text-muted d-block mt-2" id="infoCombustivel"></small>
 
                                 <script>
-                                    // Combustível estimado (km ÷ consumo × preço do litro): só informação, para ver quanto sobra do orçamento
                                     function atualizarCombustivel() {
                                         const km = parseFloat(document.getElementById('qtdKm').value) || 0;
                                         const consumo = parseFloat(document.getElementById('consumo').value) || 0;
@@ -240,14 +222,13 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 
                                         if (km > 0 && consumo > 0 && precoLitro > 0) {
                                             const combustivel = (km / consumo) * precoLitro;
-                                            info.textContent = 'Combustível estimado: ' + reais(combustivel) +
+                                            info.textContent = 'Combustível estimado: ' + formatarEmReais(combustivel) +
                                                 (orcamento > 0 ? ' (' + Math.round(100 * combustivel / orcamento) + '% do orçamento)' : '');
                                         } else {
                                             info.textContent = '';
                                         }
                                     }
 
-                                    // Orçamento = km × valor do km (o campo continua editável)
                                     function calcularValores() {
                                         const km = parseFloat(document.getElementById('qtdKm').value) || 0;
                                         const valorKm = parseFloat(document.getElementById('valorKm').value) || 0;
@@ -260,7 +241,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                         atualizarSinal();
                                     }
                                 </script>
-
 
                                 <label class="form-label pt-2">Valor do Orçamento</label>
                                 <div class="input-group">
@@ -279,9 +259,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                         </div>
                     </div>
 
-                    <!-- Coluna da direita -->
                     <div class="col-lg-4 col-md-12">
-                        <!-- Card: Status -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -303,7 +281,6 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
         </section>
 
         <script>
-            // Sinal: mostra os 10% sugeridos, o saldo a pagar e o prazo (véspera da viagem)
             const campoOrcamento = document.getElementById('gasto');
             const campoSinal = document.getElementById('valorSinal');
             const campoSaida = document.querySelector('[name="dataHoraSaida"]');
@@ -311,7 +288,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             const infoSinal = document.getElementById('infoSinal');
             const avisoSinal = document.getElementById('avisoSinal');
 
-            function reais(valor) {
+            function formatarEmReais(valor) {
                 return valor.toLocaleString('pt-BR', {
                     style: 'currency',
                     currency: 'BRL'
@@ -324,7 +301,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 let texto = '';
 
                 if (total > 0) {
-                    texto = 'Sinal mínimo sugerido (10%): ' + reais(total * 0.10) + ' | Saldo a pagar: ' + reais(total - sinal);
+                    texto = 'Sinal mínimo sugerido (10%): ' + formatarEmReais(total * 0.10) + ' | Saldo a pagar: ' + formatarEmReais(total - sinal);
 
                     if (campoSaida.value) {
                         const vespera = new Date(campoSaida.value);
@@ -337,16 +314,14 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 avisoSinal.classList.toggle('d-none', !(campoStatus.value === 'Aprovado' && total > 0 && sinal < total * 0.10));
             }
 
-            [campoOrcamento, campoSinal, campoSaida, campoStatus].forEach(c => {
-                c.addEventListener('input', atualizarSinal);
-                c.addEventListener('change', atualizarSinal);
+            [campoOrcamento, campoSinal, campoSaida, campoStatus].forEach(campo => {
+                campo.addEventListener('input', atualizarSinal);
+                campo.addEventListener('change', atualizarSinal);
             });
             atualizarSinal();
             atualizarCombustivel();
         </script>
         <script>
-            // Aviso de disponibilidade: consulta a agenda assim que veículo e datas estão preenchidos
-            // (usa campoSaida e campoStatus, definidos no script acima)
             const urlAgenda = 'disponibilidade-veiculo.php';
             const campoVeiculo = document.querySelector('[name="idVeiculo"]');
             const campoRetorno = document.querySelector('[name="dataHoraRetorno"]');
@@ -356,14 +331,12 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             let timerAgenda;
             let numeroConsulta = 0;
 
-            // Monta o aviso conforme o resultado da consulta e o status escolhido
             function mostrarAvisoAgenda() {
                 if (!respostaAgenda) {
                     avisoAgenda.className = 'd-none';
                     return;
                 }
 
-                // Data de saída no passado (verificado no PHP)
                 if (respostaAgenda.passado) {
                     avisoAgenda.className = 'alert alert-danger py-2 mt-2 mb-0';
                     avisoAgenda.textContent = respostaAgenda.mensagem;
@@ -397,8 +370,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     return;
                 }
 
-                // Espera um instante após a última alteração antes de consultar
-                timerAgenda = setTimeout(function() {
+                timerAgenda = setTimeout(function () {
                     const parametros = new URLSearchParams({
                         idVeiculo: campoVeiculo.value,
                         saida: campoSaida.value,
@@ -409,17 +381,17 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     fetch(urlAgenda + '?' + parametros)
                         .then(resposta => resposta.json())
                         .then(dados => {
-                            if (consulta !== numeroConsulta) return; // chegou uma resposta mais nova
+                            if (consulta !== numeroConsulta) return;
                             respostaAgenda = dados;
                             mostrarAvisoAgenda();
                         })
-                        .catch(() => {}); // sem resposta: o servidor confere de novo ao salvar
+                        .catch(() => {});
                 }, 300);
             }
 
-            [campoVeiculo, campoSaida, campoRetorno].forEach(c => {
-                c.addEventListener('input', verificarAgenda);
-                c.addEventListener('change', verificarAgenda);
+            [campoVeiculo, campoSaida, campoRetorno].forEach(campo => {
+                campo.addEventListener('input', verificarAgenda);
+                campo.addEventListener('change', verificarAgenda);
             });
             campoStatus.addEventListener('change', mostrarAvisoAgenda);
             verificarAgenda();

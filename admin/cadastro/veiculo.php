@@ -1,23 +1,19 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
-// Devolve o valor digitado (mantém os dados no formulário após um erro)
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
 }
 
-// Marca a opção escolhida do <select>
 function selecionado($campo, $opcao)
 {
     return ($_POST[$campo] ?? '') === $opcao ? 'selected' : '';
@@ -30,9 +26,7 @@ if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Veículo cadastrado com sucesso!</div>";
 }
 
-// Salvar: recebe os dados do formulário e grava no banco
 if (isset($_POST['salvar'])) {
-
     $tipoVeiculo             = mysqli_real_escape_string($conexao, $_POST['tipoVeiculo']);
     $nomeIdentificacao       = mysqli_real_escape_string($conexao, $_POST['nomeIdentificacao']);
     $numeracao               = mysqli_real_escape_string($conexao, $_POST['numeracao']);
@@ -48,7 +42,6 @@ if (isset($_POST['salvar'])) {
     $leitoSegundoAndar       = mysqli_real_escape_string($conexao, $_POST['leitoSegundoAndar'] ?? '');
     $status                  = mysqli_real_escape_string($conexao, $_POST['status']);
 
-    // Tipo de leito único (1 andar) OU por andar (2 andares), nunca os dois
     if ($doisAndares) {
         $tipoLeito = '';
     } else {
@@ -60,8 +53,8 @@ if (isset($_POST['salvar'])) {
     $diretorio  = __DIR__ . '/../../assets/uploads/';
 
     if (isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
-        foreach ($_FILES['midia']['name'] as $i => $nomeOriginal) {
-            if ($_FILES['midia']['error'][$i] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
+        foreach ($_FILES['midia']['name'] as $posicao => $nomeOriginal) {
+            if ($_FILES['midia']['error'][$posicao] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
                 continue;
             }
 
@@ -73,8 +66,8 @@ if (isset($_POST['salvar'])) {
             }
 
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
-            $nomeSalvo  = time() . "_" . $i . "_" . $nomeSeguro;
-            move_uploaded_file($_FILES['midia']['tmp_name'][$i], $diretorio . $nomeSalvo);
+            $nomeSalvo  = time() . "_" . $posicao . "_" . $nomeSeguro;
+            move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo);
             $nomesMidia[] = $nomeSalvo;
         }
     }
@@ -82,7 +75,6 @@ if (isset($_POST['salvar'])) {
     $nomeMidia = $nomesMidia ? implode(',', $nomesMidia) : null;
 
     if ($erro === "") {
-
         $capacidadePrimeiroAndar = $capacidadePrimeiroAndar === '' ? "NULL" : "'$capacidadePrimeiroAndar'";
         $capacidadeSegundoAndar  = $capacidadeSegundoAndar === '' ? "NULL" : "'$capacidadeSegundoAndar'";
         $tipoLeito               = $tipoLeito === '' ? "NULL" : "'$tipoLeito'";
@@ -90,7 +82,6 @@ if (isset($_POST['salvar'])) {
         $leitoSegundoAndar       = $leitoSegundoAndar === '' ? "NULL" : "'$leitoSegundoAndar'";
         $nomeMidia               = $nomeMidia === null ? "NULL" : "'$nomeMidia'";
 
-        // Comando SQL
         $sql = "INSERT INTO `tbVeiculo` (
             `tipoVeiculo`, `nomeIdentificacao`, `numeracao`, `capacidadeTotal`,
             `capacidadePrimeiroAndar`, `capacidadeSegundoAndar`, `midia`, `descricao`,
@@ -106,11 +97,11 @@ if (isset($_POST['salvar'])) {
 
             header('Location: veiculo.php?sucesso=1');
             exit;
-        } catch (mysqli_sql_exception $e) {
-            if (str_contains($e->getMessage(), 'Duplicate entry')) {
+        } catch (mysqli_sql_exception $excecao) {
+            if (str_contains($excecao->getMessage(), 'Duplicate entry')) {
                 $erro = "Já existe um veículo cadastrado com essa placa.";
             } else {
-                $erro = "Erro ao cadastrar: " . $e->getMessage();
+                $erro = "Erro ao cadastrar: " . $excecao->getMessage();
             }
         }
     }
@@ -129,7 +120,6 @@ if (isset($_POST['salvar'])) {
 
     <main class="w-100 p-4" style="overflow-y: auto;">
         <section class="container py-5">
-
             <form method="POST" enctype="multipart/form-data">
                 <button type="button" class="botao-voltar" onclick="window.location.href='../listas/veiculos.php'">
                     <i class="bi bi-bus-front-fill fs-4"></i>
@@ -143,9 +133,7 @@ if (isset($_POST['salvar'])) {
                 <?php endif; ?>
 
                 <div class="row">
-                    <!-- Coluna da esquerda -->
                     <div class="col-lg-8 col-md-12">
-                        <!-- Card: Dados do veículo -->
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
                                 <label class="py-2">Nome de identificação</label>
@@ -165,15 +153,11 @@ if (isset($_POST['salvar'])) {
                                     <input class="form-control" type="file" name="midia[]" id="fileUpload" accept="image/*,video/*" multiple>
                                     <div class="form-text">Você pode selecionar arquivos em etapas; eles serão acumulados abaixo.</div>
 
-                                    <!-- Lista visual dos arquivos acumulados -->
                                     <div id="listaArquivos" class="d-flex flex-wrap gap-2 mt-3"></div>
                                 </div>
-
-
                             </div>
                         </div>
 
-                        <!-- Card: Informações do veículo -->
                         <div class="card-principal mt-4">
                             <div class="card-principal-conteudo">
                                 <strong><label>Informações</label></strong> <br>
@@ -260,12 +244,9 @@ if (isset($_POST['salvar'])) {
                                 </div>
                             </div>
                         </div>
-
                     </div>
 
-                    <!-- Coluna da direita -->
                     <div class="col-lg-4 col-md-12">
-                        <!-- Card: Status e tags -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -281,13 +262,11 @@ if (isset($_POST['salvar'])) {
                                         <input type="text" id="tagInput" placeholder="Adicionar tags"
                                             class="border-0 flex-grow-1" style="outline: none; min-width: 120px; background: transparent; color: black;">
                                     </div>
-                                    <!-- Tags (preenchido pelo script) -->
                                     <input type="hidden" name="tags" id="tagsHidden" value="<?= valor('tags') ?>">
                                 </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                     <button style="background-color: #0b5ed7; color: white;" class="btn me-md-2" name="salvar"
@@ -296,19 +275,15 @@ if (isset($_POST['salvar'])) {
             </form>
         </section>
 
-        <!-- JAVA SCRIPT -->
-
-        <!-- ENVIO DE ARQUVIVOS -->
         <script>
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
-            let arquivosAcumulados = []; // Guarda todos os arquivos selecionados
+            let arquivosAcumulados = [];
 
-            fileUpload.addEventListener('change', function() {
-                // Adiciona os novos arquivos ao array sem duplicar (mesmo nome e tamanho)
+            fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
                     const jaExiste = arquivosAcumulados.some(
-                        arq => arq.name === novoArquivo.name && arq.size === novoArquivo.size
+                        arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
                     if (!jaExiste) {
                         arquivosAcumulados.push(novoArquivo);
@@ -318,42 +293,38 @@ if (isset($_POST['salvar'])) {
                 atualizarInputEVisualizacao();
             });
 
-            function removerArquivo(index) {
-                arquivosAcumulados.splice(index, 1);
+            function removerArquivo(posicao) {
+                arquivosAcumulados.splice(posicao, 1);
                 atualizarInputEVisualizacao();
             }
 
             function atualizarInputEVisualizacao() {
-                // 1. Atualiza o input file real usando DataTransfer
                 const dataTransfer = new DataTransfer();
                 arquivosAcumulados.forEach(arquivo => dataTransfer.items.add(arquivo));
                 fileUpload.files = dataTransfer.files;
 
-                // 2. Renderiza as miniaturas/itens na tela
                 listaArquivos.innerHTML = '';
 
-                arquivosAcumulados.forEach((arquivo, index) => {
+                arquivosAcumulados.forEach((arquivo, posicao) => {
                     const card = document.createElement('div');
                     card.className = 'border rounded p-2 bg-white position-relative d-flex flex-column align-items-center';
                     card.style.width = '120px';
 
-                    // Botão de remover (X)
-                    const btnRemover = document.createElement('button');
-                    btnRemover.type = 'button';
-                    btnRemover.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1';
-                    btnRemover.innerHTML = '&times;';
-                    btnRemover.onclick = () => removerArquivo(index);
-                    card.appendChild(btnRemover);
+                    const botaoRemover = document.createElement('button');
+                    botaoRemover.type = 'button';
+                    botaoRemover.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1';
+                    botaoRemover.innerHTML = '&times;';
+                    botaoRemover.onclick = () => removerArquivo(posicao);
+                    card.appendChild(botaoRemover);
 
-                    // Prévia de imagem ou ícone de vídeo
                     if (arquivo.type.startsWith('image/')) {
-                        const img = document.createElement('img');
-                        img.src = URL.createObjectURL(arquivo);
-                        img.style.width = '100px';
-                        img.style.height = '70px';
-                        img.style.objectFit = 'cover';
-                        img.className = 'rounded mb-1';
-                        card.appendChild(img);
+                        const imagem = document.createElement('img');
+                        imagem.src = URL.createObjectURL(arquivo);
+                        imagem.style.width = '100px';
+                        imagem.style.height = '70px';
+                        imagem.style.objectFit = 'cover';
+                        imagem.className = 'rounded mb-1';
+                        card.appendChild(imagem);
                     } else {
                         const icone = document.createElement('div');
                         icone.className = 'd-flex align-items-center justify-content-center bg-light rounded mb-1';
@@ -363,7 +334,6 @@ if (isset($_POST['salvar'])) {
                         card.appendChild(icone);
                     }
 
-                    // Nome do arquivo
                     const nome = document.createElement('small');
                     nome.className = 'text-truncate w-100 text-center';
                     nome.title = arquivo.name;
@@ -375,19 +345,17 @@ if (isset($_POST['salvar'])) {
             }
         </script>
 
-
-
         <script>
             const checkAndares = document.getElementById('doisAndares');
             const blocoTipoLeito = document.getElementById('blocoTipoLeito');
             const blocoAndares = document.getElementById('blocoAndares');
 
             function alternarAndares() {
-                const dois = checkAndares.checked;
-                blocoTipoLeito.classList.toggle('d-none', dois);
-                blocoAndares.classList.toggle('d-none', !dois);
-                blocoTipoLeito.querySelectorAll('input, select').forEach(c => c.disabled = dois);
-                blocoAndares.querySelectorAll('input, select').forEach(c => c.disabled = !dois);
+                const temDoisAndares = checkAndares.checked;
+                blocoTipoLeito.classList.toggle('d-none', temDoisAndares);
+                blocoAndares.classList.toggle('d-none', !temDoisAndares);
+                blocoTipoLeito.querySelectorAll('input, select').forEach(campo => campo.disabled = temDoisAndares);
+                blocoAndares.querySelectorAll('input, select').forEach(campo => campo.disabled = !temDoisAndares);
             }
 
             checkAndares.addEventListener('change', alternarAndares);

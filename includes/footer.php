@@ -5,8 +5,8 @@
                 <img src="/ValdirTur/assets/logos/logo-valdirtur.svg" width="auto" height="160px" alt="">
             </a>
             <p class="text-body-secondary">© 2026 Valdir Tur. Todos os direitos reservados.<br>
-                Desenvolvido por 
-                <a style="text-decoration: none; color: #595c5f;" href="https://www.linkedin.com/in/luan-mazzi/" target="_blank">Luan Gabriel Gomes Mazzi</a> e 
+                Desenvolvido por
+                <a style="text-decoration: none; color: #595c5f;" href="https://www.linkedin.com/in/luan-mazzi/" target="_blank">Luan Gabriel Gomes Mazzi</a> e
                 <a style="text-decoration: none; color: #595c5f;" href="#">Lucas Hideki Fujisawa Tomazini</a>
             </p>
         </div>
@@ -39,7 +39,6 @@
 
     </footer>
 </div>
-
 
 <script src="/ValdirTur/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>

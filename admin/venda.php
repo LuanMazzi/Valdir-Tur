@@ -1,13 +1,11 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../config/config.php');
 require_once(__DIR__ . '/../config/conexao.php');
 
@@ -16,10 +14,8 @@ if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Venda cadastrada com sucesso!</div>";
 }
 
-// Salvar: recebe os dados do formulário e grava no banco
 if (isset($_POST['salvar'])) {
-
-    $dataVenda        = mysqli_real_escape_string($conexao, $_POST['dataVenda'] ?? '');
+    $dataVenda         = mysqli_real_escape_string($conexao, $_POST['dataVenda'] ?? '');
     $idFuncionario     = mysqli_real_escape_string($conexao, $_POST['idFuncionario'] ?? '');
     $idCliente         = mysqli_real_escape_string($conexao, $_POST['idCliente'] ?? '');
     $idPacote          = mysqli_real_escape_string($conexao, $_POST['idPacote'] ?? '');
@@ -31,11 +27,9 @@ if (isset($_POST['salvar'])) {
     $juros             = mysqli_real_escape_string($conexao, ($_POST['juros'] ?? '') !== '' ? $_POST['juros'] : '0');
     $status            = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-
     $idPacoteSql = $idPacote === '' ? 'NULL' : "'$idPacote'";
     $idFretamentoSql = $idFretamento === '' ? 'NULL' : "'$idFretamento'";
 
-    // Comando SQL
     $sql = "INSERT INTO `tbvenda` (
         `dataVenda`, `idFuncionario`, `idCliente`, `idPacote`, `idFretamento`, `formaRecebimento`,
         `dataRecebimento`, `valorRecebido`, `qtdParcelas`, `juros`, `status`
@@ -45,7 +39,6 @@ if (isset($_POST['salvar'])) {
     )";
 
     if (mysqli_query($conexao, $sql)) {
-
         header('Location: venda.php?sucesso=1');
         exit;
     } else {
@@ -53,11 +46,9 @@ if (isset($_POST['salvar'])) {
     }
 }
 
-
 $resultadoClientes = mysqli_query($conexao, "SELECT * FROM tbCliente WHERE status = 'Ativo' ORDER BY nome, razaoSocial");
 $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHERE status = 'Ativo' ORDER BY nome");
 $resultadoPacotes = mysqli_query($conexao, "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY nomePacote");
-
 $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE status = 'Aprovado' ORDER BY dataHoraSaida DESC");
 ?>
 
@@ -83,12 +74,9 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                 <?= $mensagem ?>
 
                 <div class="row">
-                    <!-- Coluna da esquerda -->
                     <div class="col-lg-8 col-md-12">
-                        <!-- Card: Dados da venda -->
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-
                                 <div class="d-flex align-items-center">
                                     <strong><label>Cliente</label></strong>
                                     <a href="cadastro/cliente.php" class="ms-auto text-decoration-none">
@@ -104,15 +92,12 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                                     <?php endwhile; ?>
                                 </select>
 
-
                                 <div class="d-flex align-items-center">
                                     <strong><label class="d-block pt-3">Funcionário responsável</label></strong>
-
                                     <a href="cadastro/funcionario.php" class="ms-auto text-decoration-none">
                                         <button class="btn btn-sm btn-dark my-1" type="button"><i class="bi bi-plus-circle"></i></button>
                                     </a>
                                 </div>
-
 
                                 <select class="form-select" name="idFuncionario" required>
                                     <option value="" selected disabled>Selecione um funcionário ativo</option>
@@ -196,9 +181,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                         </div>
                     </div>
 
-                    <!-- Coluna da direita -->
                     <div class="col-lg-4 col-md-12">
-                        <!-- Card: Status -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -226,7 +209,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
             const selectFretamento = document.getElementById('selectFretamento');
             const inputValorRecebido = document.getElementById('valorRecebido');
 
-            selectTipoVinculo.addEventListener('change', function() {
+            selectTipoVinculo.addEventListener('change', function () {
                 blocoPacote.style.display = this.value === 'pacote' ? 'block' : 'none';
                 blocoFretamento.style.display = this.value === 'fretamento' ? 'block' : 'none';
 
@@ -240,6 +223,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                     inputValorRecebido.value = parseFloat(preco).toFixed(2);
                 }
             }
+
             selectPacote.addEventListener('change', preencherValorRecebido);
             selectFretamento.addEventListener('change', preencherValorRecebido);
         </script>

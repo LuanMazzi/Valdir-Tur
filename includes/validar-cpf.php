@@ -1,26 +1,22 @@
 <?php
-// Valida CPF (11 números, sem pontuação)
 function validarCPF($cpf)
 {
-    // Formato: exatamente 11 números
     if (!preg_match('/^[0-9]{11}$/', $cpf)) {
         return false;
     }
 
-    // Rejeita CPF com todos os dígitos iguais
     if (preg_match('/^(\d)\1{10}$/', $cpf)) {
         return false;
     }
 
-    // Dígitos verificadores (posições 10 e 11)
-    for ($t = 9; $t < 11; $t++) {
+    for ($posicaoDigito = 9; $posicaoDigito < 11; $posicaoDigito++) {
         $soma = 0;
-        for ($i = 0; $i < $t; $i++) {
-            $soma += $cpf[$i] * (($t + 1) - $i);
+        for ($posicao = 0; $posicao < $posicaoDigito; $posicao++) {
+            $soma += $cpf[$posicao] * (($posicaoDigito + 1) - $posicao);
         }
         $digito = ((10 * $soma) % 11) % 10;
 
-        if ($cpf[$t] != $digito) {
+        if ($cpf[$posicaoDigito] != $digito) {
             return false;
         }
     }

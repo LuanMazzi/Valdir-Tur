@@ -28,10 +28,7 @@ $resultado = mysqli_query($conexao, $sql);
         <div class="container alert alert-danger">
             <p><?php echo $_SESSION['mensagemErro']; ?></p>
         </div>
-        <?php
-        // Apaga a mensagem para que ela não reapareça se o usuário atualizar a página (F5)
-        unset($_SESSION['mensagemErro']);
-        ?>
+        <?php unset($_SESSION['mensagemErro']); ?>
     <?php endif; ?>
 
     <div class="container card overflow-hidden p-0 shadow-sm">
@@ -62,11 +59,11 @@ $resultado = mysqli_query($conexao, $sql);
                 </div>
             <?php else: ?>
                 <?php while ($pacote = mysqli_fetch_array($resultado)): ?>
+                    <?php $imagemCapa = midiaPrimeiraImagem($pacote['midia']); ?>
                     <a href="/ValdirTur/pacotes/pacote?id=<?= $pacote['idPacote'] ?>"
                         class="col text-decoration-none text-reset">
                         <div class="card h-100">
-                            <?php $imgCapa = midiaPrimeiraImagem($pacote['midia']); ?>
-                            <img src="<?= $imgCapa ? '/ValdirTur/assets/uploads/' . htmlspecialchars($imgCapa) : '/ValdirTur/assets/img/pacote-padrao.jpg' ?>"
+                            <img src="<?= $imagemCapa ? '/ValdirTur/assets/uploads/' . htmlspecialchars($imagemCapa) : '/ValdirTur/assets/img/pacote-padrao.jpg' ?>"
                                 class="card-img-top" alt="<?= htmlspecialchars($pacote['nomePacote']) ?>"
                                 style="height: 200px; object-fit: cover;">
                             <div class="card-body d-flex flex-column">
@@ -83,24 +80,18 @@ $resultado = mysqli_query($conexao, $sql);
     </div>
 
     <div class="container mt-5">
-
- <h1 class="mb-4 text-center titulo-personalizado">Onde estamos localizados</h1>
-        <iframe src="https://www.google.com/maps/embed?pb=!4v1795613737057!6m8!1m7!1srxTDQR6yMjSJFVy2W3Qe2Q!2m2!1d-24.07952396819424!2d-54.25366963075644!3f57.821760695811356!4f13.447969308133736!5f0.7820865974627469" 
-            width="100%" 
-            height="450" 
-            style="border:0;" 
-            allowfullscreen="" 
-            loading="lazy" 
-            referrerpolicy="strict-origin-when-cross-origin"
-            
-            >
+        <h1 class="mb-4 text-center titulo-personalizado">Onde estamos localizados</h1>
+        <iframe src="https://www.google.com/maps/embed?pb=!4v1795613737057!6m8!1m7!1srxTDQR6yMjSJFVy2W3Qe2Q!2m2!1d-24.07952396819424!2d-54.25366963075644!3f57.821760695811356!4f13.447969308133736!5f0.7820865974627469"
+            width="100%"
+            height="450"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
-
     </div>
 
     <br>
-
-
 
     <?php include 'includes/footer.php'; ?>
 </body>

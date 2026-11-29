@@ -1,13 +1,11 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 
@@ -15,7 +13,6 @@ $erro = "";
 $sucesso = false;
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
-// Salvar: recebe os dados do formulário e atualiza no banco
 if (isset($_POST['salvar'])) {
     $id = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $tipoVeiculo = mysqli_real_escape_string($conexao, $_POST['tipoVeiculo'] ?? '');
@@ -33,14 +30,12 @@ if (isset($_POST['salvar'])) {
     $leitoSegundoAndar = mysqli_real_escape_string($conexao, $_POST['leitoSegundoAndar'] ?? '');
     $status = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Tipo de leito único (1 andar) OU por andar (2 andares), nunca os dois
     if (isset($_POST['doisAndares'])) {
         $tipoLeito = '';
     } else {
         $capacidadePrimeiroAndar = $capacidadeSegundoAndar = $leitoPrimeiroAndar = $leitoSegundoAndar = '';
     }
 
-    // Recupera as mídias antigas que o usuário manteve na interface
     $midiasMantidas = isset($_POST['midias_existentes']) && is_array($_POST['midias_existentes'])
         ? array_filter(array_map('basename', $_POST['midias_existentes']))
         : [];
@@ -50,8 +45,8 @@ if (isset($_POST['salvar'])) {
     $diretorio = __DIR__ . '/../../assets/uploads/';
 
     if (isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
-        foreach ($_FILES['midia']['name'] as $i => $nomeOriginal) {
-            if ($_FILES['midia']['error'][$i] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
+        foreach ($_FILES['midia']['name'] as $posicao => $nomeOriginal) {
+            if ($_FILES['midia']['error'][$posicao] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
                 continue;
             }
             $extensao = strtolower(pathinfo($nomeOriginal, PATHINFO_EXTENSION));
@@ -60,15 +55,14 @@ if (isset($_POST['salvar'])) {
                 break;
             }
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
-            $nomeSalvo = time() . "_" . $i . "_" . $nomeSeguro;
-            if (move_uploaded_file($_FILES['midia']['tmp_name'][$i], $diretorio . $nomeSalvo)) {
+            $nomeSalvo = time() . "_" . $posicao . "_" . $nomeSeguro;
+            if (move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo)) {
                 $nomesMidia[] = $nomeSalvo;
             }
         }
     }
 
     if ($erro === "") {
-        // Mescla mídias existentes mantidas com as novas enviadas
         $todasMidias = array_merge($midiasMantidas, $nomesMidia);
         $midiaFinalEscaped = mysqli_real_escape_string($conexao, implode(',', $todasMidias));
         $novaMidiaSql = $midiaFinalEscaped === '' ? "`midia` = NULL," : "`midia` = '$midiaFinalEscaped',";
@@ -79,7 +73,6 @@ if (isset($_POST['salvar'])) {
         $leitoPrimeiroAndarSql = $leitoPrimeiroAndar === '' ? "NULL" : "'$leitoPrimeiroAndar'";
         $leitoSegundoAndarSql = $leitoSegundoAndar === '' ? "NULL" : "'$leitoSegundoAndar'";
 
-        // Comando SQL
         $sql = "UPDATE `tbVeiculo` SET
             `tipoVeiculo` = '$tipoVeiculo',
             `nomeIdentificacao` = '$nomeIdentificacao',
@@ -101,11 +94,11 @@ if (isset($_POST['salvar'])) {
         try {
             mysqli_query($conexao, $sql);
             $sucesso = true;
-        } catch (mysqli_sql_exception $e) {
-            if (str_contains($e->getMessage(), 'Duplicate entry')) {
+        } catch (mysqli_sql_exception $excecao) {
+            if (str_contains($excecao->getMessage(), 'Duplicate entry')) {
                 $erro = "Já existe outro veículo cadastrado com essa placa.";
             } else {
-                $erro = "Erro ao alterar: " . $e->getMessage();
+                $erro = "Erro ao alterar: " . $excecao->getMessage();
             }
         }
     }
@@ -113,7 +106,6 @@ if (isset($_POST['salvar'])) {
 
 $idBusca = mysqli_real_escape_string($conexao, $id);
 
-// Busca o registro atual para preencher o formulário
 $sql = "SELECT * FROM tbVeiculo WHERE idVeiculo = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $veiculo = mysqli_fetch_array($resultado) ?: [];
@@ -126,7 +118,6 @@ $doisAndares = isset($_POST['salvar'])
     ? isset($_POST['doisAndares'])
     : (!empty($veiculo['capacidadePrimeiroAndar']) || !empty($veiculo['capacidadeSegundoAndar']) || !empty($veiculo['leitoPrimeiroAndar']) || !empty($veiculo['leitoSegundoAndar']));
 
-// Define o array de mídias iniciais para o JavaScript
 $midiasIniciais = !empty($veiculo['midia'])
     ? array_values(array_filter(explode(',', $veiculo['midia'])))
     : [];
@@ -157,13 +148,10 @@ $midiasIniciais = !empty($veiculo['midia'])
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
-                <!-- ID do registro (campo oculto) -->
                 <input type="hidden" name="id" value="<?= htmlspecialchars($veiculo['idVeiculo'] ?? '') ?>">
 
                 <div class="row">
-                    <!-- Coluna da esquerda -->
                     <div class="col-lg-8 col-md-12">
-                        <!-- Card: Dados do veículo -->
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
                                 <label class="py-2">Nome de identificação</label>
@@ -182,16 +170,13 @@ $midiasIniciais = !empty($veiculo['midia'])
                                     <input class="form-control" type="file" name="midia[]" id="fileUpload" accept="image/*,video/*" multiple>
                                     <div class="form-text">Adicione novos arquivos em etapas ou remova os existentes abaixo.</div>
 
-                                    <!-- Inputs ocultos das mídias já salvas (gerenciados via JS) -->
                                     <div id="inputsMidiasExistentes"></div>
 
-                                    <!-- Grade unificada de visualização (salvos + novos) -->
                                     <div id="listaArquivos" class="d-flex flex-wrap gap-2 mt-3"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Card: Informações do veículo -->
                         <div class="card-principal mt-4">
                             <div class="card-principal-conteudo">
                                 <strong><label>Informações</label></strong>
@@ -276,9 +261,7 @@ $midiasIniciais = !empty($veiculo['midia'])
                         </div>
                     </div>
 
-                    <!-- Coluna da direita -->
                     <div class="col-lg-4 col-md-12">
-                        <!-- Card: Status e tags -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -305,8 +288,6 @@ $midiasIniciais = !empty($veiculo['midia'])
             </form>
         </section>
 
-        <!-- JAVA SCRIPT -->
-        <!-- GERENCIAMENTO DE MÍDIAS (EXISTENTES + NOVAS) -->
         <script>
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
@@ -314,14 +295,13 @@ $midiasIniciais = !empty($veiculo['midia'])
             const caminhoUploads = '/ValdirTur/assets/uploads/';
             const extensoesVideo = ['mp4', 'mov', 'avi', 'webm'];
 
-            // Lista de arquivos já salvos no banco + novos arquivos selecionados
             let midiasSalvas = <?= json_encode($midiasIniciais, JSON_UNESCAPED_UNICODE) ?>;
             let arquivosNovos = [];
 
-            fileUpload.addEventListener('change', function() {
+            fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
                     const jaExiste = arquivosNovos.some(
-                        arq => arq.name === novoArquivo.name && arq.size === novoArquivo.size
+                        arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
                     if (!jaExiste) {
                         arquivosNovos.push(novoArquivo);
@@ -330,29 +310,29 @@ $midiasIniciais = !empty($veiculo['midia'])
                 renderizarTudo();
             });
 
-            function removerMidiaSalva(index) {
-                midiasSalvas.splice(index, 1);
+            function removerMidiaSalva(posicao) {
+                midiasSalvas.splice(posicao, 1);
                 renderizarTudo();
             }
 
-            function removerArquivoNovo(index) {
-                arquivosNovos.splice(index, 1);
+            function removerArquivoNovo(posicao) {
+                arquivosNovos.splice(posicao, 1);
                 renderizarTudo();
             }
 
-            function criarCardMidia({ src, isVideo, nomeTexto, onRemove }) {
+            function criarCardMidia({ caminhoImagem, ehVideo, nomeTexto, aoRemover }) {
                 const card = document.createElement('div');
                 card.className = 'border rounded p-2 bg-white position-relative d-flex flex-column align-items-center';
                 card.style.width = '120px';
 
-                const btnRemover = document.createElement('button');
-                btnRemover.type = 'button';
-                btnRemover.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1';
-                btnRemover.innerHTML = '&times;';
-                btnRemover.onclick = onRemove;
-                card.appendChild(btnRemover);
+                const botaoRemover = document.createElement('button');
+                botaoRemover.type = 'button';
+                botaoRemover.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1';
+                botaoRemover.innerHTML = '&times;';
+                botaoRemover.onclick = aoRemover;
+                card.appendChild(botaoRemover);
 
-                if (isVideo) {
+                if (ehVideo) {
                     const icone = document.createElement('div');
                     icone.className = 'd-flex align-items-center justify-content-center bg-light rounded mb-1';
                     icone.style.width = '100px';
@@ -360,13 +340,13 @@ $midiasIniciais = !empty($veiculo['midia'])
                     icone.innerHTML = '<i class="bi bi-film fs-2 text-secondary"></i>';
                     card.appendChild(icone);
                 } else {
-                    const img = document.createElement('img');
-                    img.src = src;
-                    img.style.width = '100px';
-                    img.style.height = '70px';
-                    img.style.objectFit = 'cover';
-                    img.className = 'rounded mb-1';
-                    card.appendChild(img);
+                    const imagem = document.createElement('img');
+                    imagem.src = caminhoImagem;
+                    imagem.style.width = '100px';
+                    imagem.style.height = '70px';
+                    imagem.style.objectFit = 'cover';
+                    imagem.className = 'rounded mb-1';
+                    card.appendChild(imagem);
                 }
 
                 const nome = document.createElement('small');
@@ -379,66 +359,59 @@ $midiasIniciais = !empty($veiculo['midia'])
             }
 
             function renderizarTudo() {
-                // 1. Atualiza o <input type="file"> com os novos arquivos acumulados
                 const dataTransfer = new DataTransfer();
                 arquivosNovos.forEach(arquivo => dataTransfer.items.add(arquivo));
                 fileUpload.files = dataTransfer.files;
 
-                // 2. Atualiza os inputs ocultos das mídias já existentes mantidas
                 inputsMidiasExistentes.innerHTML = '';
                 midiasSalvas.forEach(nomeArquivo => {
-                    const hidden = document.createElement('input');
-                    hidden.type = 'hidden';
-                    hidden.name = 'midias_existentes[]';
-                    hidden.value = nomeArquivo;
-                    inputsMidiasExistentes.appendChild(hidden);
+                    const campoOculto = document.createElement('input');
+                    campoOculto.type = 'hidden';
+                    campoOculto.name = 'midias_existentes[]';
+                    campoOculto.value = nomeArquivo;
+                    inputsMidiasExistentes.appendChild(campoOculto);
                 });
 
-                // 3. Renderiza todos os cards na mesma grade
                 listaArquivos.innerHTML = '';
 
-                // Renderiza mídias já salvas
-                midiasSalvas.forEach((nomeArquivo, index) => {
-                    const ext = nomeArquivo.split('.').pop().toLowerCase();
-                    const isVideo = extensoesVideo.includes(ext);
+                midiasSalvas.forEach((nomeArquivo, posicao) => {
+                    const extensao = nomeArquivo.split('.').pop().toLowerCase();
+                    const ehVideo = extensoesVideo.includes(extensao);
                     const card = criarCardMidia({
-                        src: caminhoUploads + nomeArquivo,
-                        isVideo: isVideo,
+                        caminhoImagem: caminhoUploads + nomeArquivo,
+                        ehVideo: ehVideo,
                         nomeTexto: nomeArquivo,
-                        onRemove: () => removerMidiaSalva(index)
+                        aoRemover: () => removerMidiaSalva(posicao)
                     });
                     listaArquivos.appendChild(card);
                 });
 
-                // Renderiza novos arquivos selecionados
-                arquivosNovos.forEach((arquivo, index) => {
-                    const isVideo = arquivo.type.startsWith('video/');
+                arquivosNovos.forEach((arquivo, posicao) => {
+                    const ehVideo = arquivo.type.startsWith('video/');
                     const card = criarCardMidia({
-                        src: isVideo ? '' : URL.createObjectURL(arquivo),
-                        isVideo: isVideo,
+                        caminhoImagem: ehVideo ? '' : URL.createObjectURL(arquivo),
+                        ehVideo: ehVideo,
                         nomeTexto: arquivo.name,
-                        onRemove: () => removerArquivoNovo(index)
+                        aoRemover: () => removerArquivoNovo(posicao)
                     });
                     listaArquivos.appendChild(card);
                 });
             }
 
-            // Carrega as imagens/vídeos existentes assim que a página abre
             renderizarTudo();
         </script>
 
         <script>
-            // Alterna entre tipo de leito único e leito por andar
             const checkAndares = document.getElementById('doisAndares');
             const blocoTipoLeito = document.getElementById('blocoTipoLeito');
             const blocoAndares = document.getElementById('blocoAndares');
 
             function alternarAndares() {
-                const dois = checkAndares.checked;
-                blocoTipoLeito.classList.toggle('d-none', dois);
-                blocoAndares.classList.toggle('d-none', !dois);
-                blocoTipoLeito.querySelectorAll('input, select').forEach(c => c.disabled = dois);
-                blocoAndares.querySelectorAll('input, select').forEach(c => c.disabled = !dois);
+                const temDoisAndares = checkAndares.checked;
+                blocoTipoLeito.classList.toggle('d-none', temDoisAndares);
+                blocoAndares.classList.toggle('d-none', !temDoisAndares);
+                blocoTipoLeito.querySelectorAll('input, select').forEach(campo => campo.disabled = temDoisAndares);
+                blocoAndares.querySelectorAll('input, select').forEach(campo => campo.disabled = !temDoisAndares);
             }
 
             checkAndares.addEventListener('change', alternarAndares);

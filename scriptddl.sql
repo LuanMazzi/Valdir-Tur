@@ -20,7 +20,6 @@ CREATE TABLE tbVeiculo (
     status VARCHAR(100) NOT NULL
 );
 
-
 CREATE TABLE tbFuncionario (
     idFuncionario INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(250) NOT NULL,
@@ -31,7 +30,7 @@ CREATE TABLE tbFuncionario (
     telefone VARCHAR(15) NOT NULL,
     email VARCHAR(150) NOT NULL,
     funcao VARCHAR(100) NOT NULL,
-	senha VARCHAR(150) NOT NULL,
+    senha VARCHAR(150) NOT NULL,
     cidade VARCHAR(100) NOT NULL,
     UF VARCHAR(2) NOT NULL,
     CEP VARCHAR(9) NOT NULL,
@@ -45,20 +44,17 @@ CREATE TABLE tbCliente (
     idCliente INT PRIMARY KEY AUTO_INCREMENT,
     tipoCliente VARCHAR(100) NOT NULL,
 
-    -- Pessoa Fisica
     nome VARCHAR(250) NULL,
     sobrenome VARCHAR(250) NULL,
     dataNascimento DATE NULL,
     CPF VARCHAR(14) NULL UNIQUE,
     RG VARCHAR(14),
 
-    -- Pessoa Juridica
     razaoSocial VARCHAR(150) NULL,
     nomeFantasia VARCHAR(150) NULL,
     nomeResponsavel VARCHAR(150) NULL,
     CNPJ VARCHAR(18) NULL UNIQUE,
 
-    -- Comuns a PF e PJ
     email VARCHAR(150) NOT NULL,
     telefone VARCHAR(15) NOT NULL,
     cidade VARCHAR(100) NOT NULL,
@@ -73,11 +69,11 @@ CREATE TABLE tbCliente (
 CREATE TABLE tbPacote (
     idPacote INT PRIMARY KEY AUTO_INCREMENT,
     nomePacote VARCHAR(150) NOT NULL,
-	descricaoCurta VARCHAR(100),
+    descricaoCurta VARCHAR(100),
     descricaoLonga TEXT,
-	destino VARCHAR(150) NOT NULL,
-	locaisEmbarque VARCHAR(150) NOT NULL,
-	dataHoraSaida DATETIME NOT NULL,
+    destino VARCHAR(150) NOT NULL,
+    locaisEmbarque VARCHAR(150) NOT NULL,
+    dataHoraSaida DATETIME NOT NULL,
     dataHoraRetorno DATETIME NOT NULL,
     preco DOUBLE NOT NULL,
     qtdParcelas INT,
@@ -135,9 +131,7 @@ CREATE TABLE tbVenda (
         REFERENCES tbCliente (idCliente),
     FOREIGN KEY (idFuncionario)
         REFERENCES tbFuncionario (idFuncionario),
-	FOREIGN KEY (idFretamento)
+    FOREIGN KEY (idFretamento)
         REFERENCES tbFretamento (idFretamento)
 );
-
-
 

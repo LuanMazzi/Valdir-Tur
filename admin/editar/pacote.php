@@ -1,13 +1,11 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-data.php');
@@ -16,7 +14,6 @@ $erro = "";
 $sucesso = false;
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
-// Não deixa mudar a saída para o passado (manter a data que já estava salva é permitido)
 if (isset($_POST['salvar'])) {
     $dadosAtuais = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataHoraSaida, midia FROM tbpacote WHERE idPacote = " . (int) $id));
     $saidaSalva = $dadosAtuais['dataHoraSaida'] ?? '';
@@ -27,9 +24,7 @@ if (isset($_POST['salvar'])) {
     }
 }
 
-// Salvar: recebe os dados do formulário e atualiza no banco
 if (isset($_POST['salvar']) && $erro === "") {
-
     $id               = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $nomePacote       = mysqli_real_escape_string($conexao, $_POST['nomePacote'] ?? '');
     $destino          = mysqli_real_escape_string($conexao, $_POST['destino'] ?? '');
@@ -49,12 +44,10 @@ if (isset($_POST['salvar']) && $erro === "") {
     $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'];
     $diretorio = __DIR__ . '/../../assets/uploads/';
 
-    // 1. Mídias antigas que o usuário optou por manter
     $midiasMantidas = isset($_POST['midias_existentes']) && is_array($_POST['midias_existentes'])
         ? array_filter($_POST['midias_existentes'])
         : [];
 
-    // Apaga fisicamente do servidor as mídias antigas que foram removidas na tela
     $midiasAnteriores = !empty($dadosAtuais['midia']) ? explode(',', $dadosAtuais['midia']) : [];
     foreach ($midiasAnteriores as $arquivoAntigo) {
         if (!in_array($arquivoAntigo, $midiasMantidas, true)) {
@@ -67,10 +60,9 @@ if (isset($_POST['salvar']) && $erro === "") {
 
     $nomesMidia = $midiasMantidas;
 
-    // 2. Faz o upload dos novos arquivos enviados
     if (isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
-        foreach ($_FILES['midia']['name'] as $i => $nomeOriginal) {
-            if ($_FILES['midia']['error'][$i] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
+        foreach ($_FILES['midia']['name'] as $posicao => $nomeOriginal) {
+            if ($_FILES['midia']['error'][$posicao] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
                 continue;
             }
 
@@ -80,15 +72,14 @@ if (isset($_POST['salvar']) && $erro === "") {
             }
 
             $nomeSeguro = preg_replace('/[^A-Za-z0-9_\-\.]/', '_', basename($nomeOriginal));
-            $nomeSalvo  = time() . "_" . $i . "_" . $nomeSeguro;
-            move_uploaded_file($_FILES['midia']['tmp_name'][$i], $diretorio . $nomeSalvo);
+            $nomeSalvo  = time() . "_" . $posicao . "_" . $nomeSeguro;
+            move_uploaded_file($_FILES['midia']['tmp_name'][$posicao], $diretorio . $nomeSalvo);
             $nomesMidia[] = $nomeSalvo;
         }
     }
 
     $midiaFinal = mysqli_real_escape_string($conexao, implode(',', $nomesMidia));
 
-    // Comando SQL
     $sql = "UPDATE `tbpacote` SET
         `nomePacote` = '$nomePacote',
         `destino` = '$destino',
@@ -110,18 +101,16 @@ if (isset($_POST['salvar']) && $erro === "") {
     try {
         mysqli_query($conexao, $sql);
         $sucesso = true;
-    } catch (mysqli_sql_exception $e) {
-        $erro = "Erro ao alterar: " . $e->getMessage();
+    } catch (mysqli_sql_exception $excecao) {
+        $erro = "Erro ao alterar: " . $excecao->getMessage();
     }
 }
 
 $idBusca = mysqli_real_escape_string($conexao, $id);
-// Busca o registro atual para preencher o formulário
 $sql = "SELECT * FROM tbpacote WHERE idPacote = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $pacote = mysqli_fetch_array($resultado);
 
-// Em caso de erro, mostra o que foi digitado em vez dos dados do banco
 if ($erro !== "") {
     $pacote = array_merge($pacote, $_POST);
     $pacote['duracaoViagem'] = $_POST['duracao_viagem'] ?? '';
@@ -139,7 +128,6 @@ if ($pacote['duracaoViagem']) {
     $duracaoTexto = ($dias > 0 ? "$dias dia(s) " : '') . ($horasRestantes > 0 || $dias === 0 ? "$horasRestantes hora(s)" : '');
 }
 
-// Prepara lista de mídias já salvas para o JavaScript
 $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode(',', $pacote['midia']))) : [];
 ?>
 
@@ -169,13 +157,10 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                     <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
                 <?php endif; ?>
 
-                <!-- ID do registro (campo oculto) -->
                 <input type="hidden" name="id" value="<?= $pacote['idPacote'] ?>">
 
                 <div class="row">
-                    <!-- Coluna da esquerda -->
                     <div class="col-lg-8 col-md-12">
-                        <!-- Card: Dados do pacote -->
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
                                 <label class="py-2">Nome do Pacote</label>
@@ -194,10 +179,8 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                                     <input class="form-control" type="file" name="midia[]" id="fileUpload" accept="image/*,video/*" multiple>
                                     <div class="form-text">Adicione novos arquivos em etapas ou remova os existentes abaixo.</div>
 
-                                    <!-- Inputs ocultos das mídias já salvas (gerenciados via JS) -->
                                     <div id="inputsMidiasExistentes"></div>
 
-                                    <!-- Grade unificada de visualização (salvos + novos) -->
                                     <div id="listaArquivos" class="d-flex flex-wrap gap-2 mt-3"></div>
                                 </div>
 
@@ -255,9 +238,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                         </div>
                     </div>
 
-                    <!-- Coluna da direita -->
                     <div class="col-lg-4 col-md-12">
-                        <!-- Card: Status e parceria -->
                         <div class="card-principal sticky-top">
                             <div class="card-principal-conteudo">
                                 <strong><label>Status</label></strong>
@@ -295,7 +276,6 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             </form>
         </section>
 
-        <!-- GERENCIAMENTO DE MÍDIAS (EXISTENTES + NOVAS) -->
         <script>
             const fileUpload = document.getElementById('fileUpload');
             const listaArquivos = document.getElementById('listaArquivos');
@@ -303,14 +283,13 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             const caminhoUploads = '/ValdirTur/assets/uploads/';
             const extensoesVideo = ['mp4', 'mov', 'avi', 'webm'];
 
-            // Lista de arquivos já salvos no banco + novos arquivos selecionados
             let midiasSalvas = <?= json_encode($midiasIniciais) ?>;
             let arquivosNovos = [];
 
-            fileUpload.addEventListener('change', function() {
+            fileUpload.addEventListener('change', function () {
                 for (const novoArquivo of this.files) {
                     const jaExiste = arquivosNovos.some(
-                        arq => arq.name === novoArquivo.name && arq.size === novoArquivo.size
+                        arquivoExistente => arquivoExistente.name === novoArquivo.name && arquivoExistente.size === novoArquivo.size
                     );
                     if (!jaExiste) {
                         arquivosNovos.push(novoArquivo);
@@ -319,29 +298,29 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                 renderizarTudo();
             });
 
-            function removerMidiaSalva(index) {
-                midiasSalvas.splice(index, 1);
+            function removerMidiaSalva(posicao) {
+                midiasSalvas.splice(posicao, 1);
                 renderizarTudo();
             }
 
-            function removerArquivoNovo(index) {
-                arquivosNovos.splice(index, 1);
+            function removerArquivoNovo(posicao) {
+                arquivosNovos.splice(posicao, 1);
                 renderizarTudo();
             }
 
-            function criarCardMidia({ src, isVideo, nomeTexto, onRemove }) {
+            function criarCardMidia({ caminhoImagem, ehVideo, nomeTexto, aoRemover }) {
                 const card = document.createElement('div');
                 card.className = 'border rounded p-2 bg-white position-relative d-flex flex-column align-items-center';
                 card.style.width = '120px';
 
-                const btnRemover = document.createElement('button');
-                btnRemover.type = 'button';
-                btnRemover.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1';
-                btnRemover.innerHTML = '&times;';
-                btnRemover.onclick = onRemove;
-                card.appendChild(btnRemover);
+                const botaoRemover = document.createElement('button');
+                botaoRemover.type = 'button';
+                botaoRemover.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1';
+                botaoRemover.innerHTML = '&times;';
+                botaoRemover.onclick = aoRemover;
+                card.appendChild(botaoRemover);
 
-                if (isVideo) {
+                if (ehVideo) {
                     const icone = document.createElement('div');
                     icone.className = 'd-flex align-items-center justify-content-center bg-light rounded mb-1';
                     icone.style.width = '100px';
@@ -349,13 +328,13 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                     icone.innerHTML = '<i class="bi bi-film fs-2 text-secondary"></i>';
                     card.appendChild(icone);
                 } else {
-                    const img = document.createElement('img');
-                    img.src = src;
-                    img.style.width = '100px';
-                    img.style.height = '70px';
-                    img.style.objectFit = 'cover';
-                    img.className = 'rounded mb-1';
-                    card.appendChild(img);
+                    const imagem = document.createElement('img');
+                    imagem.src = caminhoImagem;
+                    imagem.style.width = '100px';
+                    imagem.style.height = '70px';
+                    imagem.style.objectFit = 'cover';
+                    imagem.className = 'rounded mb-1';
+                    card.appendChild(imagem);
                 }
 
                 const nome = document.createElement('small');
@@ -368,56 +347,49 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             }
 
             function renderizarTudo() {
-                // 1. Atualiza o <input type="file"> com os novos arquivos acumulados
                 const dataTransfer = new DataTransfer();
                 arquivosNovos.forEach(arquivo => dataTransfer.items.add(arquivo));
                 fileUpload.files = dataTransfer.files;
 
-                // 2. Atualiza os inputs ocultos das mídias já existentes mantidas
                 inputsMidiasExistentes.innerHTML = '';
                 midiasSalvas.forEach(nomeArquivo => {
-                    const hidden = document.createElement('input');
-                    hidden.type = 'hidden';
-                    hidden.name = 'midias_existentes[]';
-                    hidden.value = nomeArquivo;
-                    inputsMidiasExistentes.appendChild(hidden);
+                    const campoOculto = document.createElement('input');
+                    campoOculto.type = 'hidden';
+                    campoOculto.name = 'midias_existentes[]';
+                    campoOculto.value = nomeArquivo;
+                    inputsMidiasExistentes.appendChild(campoOculto);
                 });
 
-                // 3. Renderiza todos os cards na mesma grade
                 listaArquivos.innerHTML = '';
 
-                // Renderiza mídias já salvas
-                midiasSalvas.forEach((nomeArquivo, index) => {
-                    const ext = nomeArquivo.split('.').pop().toLowerCase();
-                    const isVideo = extensoesVideo.includes(ext);
+                midiasSalvas.forEach((nomeArquivo, posicao) => {
+                    const extensao = nomeArquivo.split('.').pop().toLowerCase();
+                    const ehVideo = extensoesVideo.includes(extensao);
                     const card = criarCardMidia({
-                        src: caminhoUploads + nomeArquivo,
-                        isVideo: isVideo,
+                        caminhoImagem: caminhoUploads + nomeArquivo,
+                        ehVideo: ehVideo,
                         nomeTexto: nomeArquivo,
-                        onRemove: () => removerMidiaSalva(index)
+                        aoRemover: () => removerMidiaSalva(posicao)
                     });
                     listaArquivos.appendChild(card);
                 });
 
-                // Renderiza novos arquivos selecionados
-                arquivosNovos.forEach((arquivo, index) => {
-                    const isVideo = arquivo.type.startsWith('video/');
+                arquivosNovos.forEach((arquivo, posicao) => {
+                    const ehVideo = arquivo.type.startsWith('video/');
                     const card = criarCardMidia({
-                        src: isVideo ? '' : URL.createObjectURL(arquivo),
-                        isVideo: isVideo,
+                        caminhoImagem: ehVideo ? '' : URL.createObjectURL(arquivo),
+                        ehVideo: ehVideo,
                         nomeTexto: arquivo.name,
-                        onRemove: () => removerArquivoNovo(index)
+                        aoRemover: () => removerArquivoNovo(posicao)
                     });
                     listaArquivos.appendChild(card);
                 });
             }
 
-            // Carrega as imagens/vídeos existentes assim que a página abre
             renderizarTudo();
         </script>
 
         <script>
-            // Duração da viagem (calculada pelas datas de saída e retorno)
             const inputSaida = document.getElementById('dataHoraSaida');
             const inputRetorno = document.getElementById('dataHoraRetorno');
             const displayDuracao = document.getElementById('duracao_display');
@@ -429,10 +401,10 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                     const dataRetorno = new Date(inputRetorno.value);
 
                     if (dataRetorno > dataSaida) {
-                        const diffMilisegundos = dataRetorno - dataSaida;
-                        const diffMinutosTotal = Math.round(diffMilisegundos / (1000 * 60));
-                        const horasTotal = Math.floor(diffMinutosTotal / 60);
-                        const minutos = diffMinutosTotal % 60;
+                        const diferencaMilissegundos = dataRetorno - dataSaida;
+                        const diferencaMinutosTotal = Math.round(diferencaMilissegundos / (1000 * 60));
+                        const horasTotal = Math.floor(diferencaMinutosTotal / 60);
+                        const minutos = diferencaMinutosTotal % 60;
                         const dias = Math.floor(horasTotal / 24);
                         const horasRestantes = horasTotal % 24;
 
@@ -452,9 +424,9 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
 
                         displayDuracao.value = partes.join(' e ');
 
-                        const horasStr = String(horasTotal).padStart(2, '0');
-                        const minutosStr = String(minutos).padStart(2, '0');
-                        valorDuracao.value = `${horasStr}:${minutosStr}:00`;
+                        const horasTexto = String(horasTotal).padStart(2, '0');
+                        const minutosTexto = String(minutos).padStart(2, '0');
+                        valorDuracao.value = `${horasTexto}:${minutosTexto}:00`;
                     }
                 }
             }
@@ -462,7 +434,6 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             inputSaida.addEventListener('change', calcularDuracao);
             inputRetorno.addEventListener('change', calcularDuracao);
 
-            // Valor da parcela (preço, juros e quantidade de parcelas)
             const inputPreco = document.getElementById('preco');
             const inputJuros = document.getElementById('juros');
             const inputParcelas = document.getElementById('parcelas');
@@ -489,7 +460,6 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
             inputParcelas.addEventListener('input', calcularParcela);
             calcularParcela();
 
-            // Pacote de parceria
             const selectParceria = document.getElementById('selectParceria');
             const qualParceria = document.getElementById('qualParceria');
             const qualParceriaInput = document.getElementById('qualParceriaInput');
@@ -501,7 +471,7 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                     : 'Não';
             }
 
-            selectParceria.addEventListener('change', function() {
+            selectParceria.addEventListener('change', function () {
                 qualParceria.classList.toggle('d-none', this.value !== 'Sim');
                 atualizarParceiro();
             });

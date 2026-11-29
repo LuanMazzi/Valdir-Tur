@@ -26,6 +26,7 @@ $resultado = mysqli_query($conexao, $sql);
             <p class="text-center text-muted">Nenhum pacote disponível no momento.</p>
         <?php else: ?>
             <?php while ($pacote = mysqli_fetch_array($resultado)): ?>
+                <?php $imagemCapa = midiaPrimeiraImagem($pacote['midia']); ?>
                 <div class="container card overflow-hidden p-0 shadow-sm mt-3" style="border-radius: 26px;">
                     <div class="row align-items-center g-0">
                         <div class="col-md-5 p-4 p-lg-5">
@@ -49,8 +50,7 @@ $resultado = mysqli_query($conexao, $sql);
                             </div>
                         </div>
                         <div class="col-md-7">
-                            <?php $imgCapa = midiaPrimeiraImagem($pacote['midia']); ?>
-                            <img src="<?= $imgCapa ? '/ValdirTur/assets/uploads/' . htmlspecialchars($imgCapa) : '/ValdirTur/assets/img/pacote-padrao.jpg' ?>"
+                            <img src="<?= $imagemCapa ? '/ValdirTur/assets/uploads/' . htmlspecialchars($imagemCapa) : '/ValdirTur/assets/img/pacote-padrao.jpg' ?>"
                                 class="img-fluid w-100 h-100" alt="<?= htmlspecialchars($pacote['nomePacote']) ?>"
                                 style="height: 100%; min-height: 300px; object-fit: cover; display: block;">
                         </div>

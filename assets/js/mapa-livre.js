@@ -1,56 +1,49 @@
-
 document.addEventListener('DOMContentLoaded', function () {
-
-    // Autocompletar de cidades (campos de origem e destino)
     configurarAutocomplete('cidadeOrigem');
     configurarAutocomplete('destino');
 
-    function configurarAutocomplete(inputId) {
-        const input = document.getElementById(inputId);
-        if (!input) return;
+    function configurarAutocomplete(idCampo) {
+        const campo = document.getElementById(idCampo);
+        if (!campo) return;
 
-        const latHidden = document.getElementById(inputId + 'Lat');
-        const lonHidden = document.getElementById(inputId + 'Lon');
+        const latitudeHidden = document.getElementById(idCampo + 'Lat');
+        const longitudeHidden = document.getElementById(idCampo + 'Lon');
 
-        // Caixa de sugestões abaixo do campo
         const lista = document.createElement('div');
         lista.className = 'list-group position-absolute w-100 shadow-sm';
         lista.style.zIndex = '1000';
         lista.style.maxHeight = '220px';
         lista.style.overflowY = 'auto';
-        input.parentNode.appendChild(lista);
+        campo.parentNode.appendChild(lista);
 
-        let timer = null;
+        let temporizador = null;
 
-        input.addEventListener('input', function () {
-            // Texto alterado: limpa as coordenadas antigas
-            if (latHidden) latHidden.value = '';
-            if (lonHidden) lonHidden.value = '';
+        campo.addEventListener('input', function () {
+            if (latitudeHidden) latitudeHidden.value = '';
+            if (longitudeHidden) longitudeHidden.value = '';
 
-            clearTimeout(timer);
-            const termo = input.value.trim();
+            clearTimeout(temporizador);
+            const termo = campo.value.trim();
             lista.innerHTML = '';
 
             if (termo.length < 3) return;
 
-            // Espera 0,5s sem digitar antes de buscar (limite do Nominatim)
-            timer = setTimeout(function () {
+            temporizador = setTimeout(function () {
                 buscarLugares(termo, lista, function (lugar) {
-                    input.value = lugar.display_name;
-                    if (latHidden) latHidden.value = lugar.lat;
-                    if (lonHidden) lonHidden.value = lugar.lon;
+                    campo.value = lugar.display_name;
+                    if (latitudeHidden) latitudeHidden.value = lugar.lat;
+                    if (longitudeHidden) longitudeHidden.value = lugar.lon;
                     lista.innerHTML = '';
                     calcularDistancia();
                 });
             }, 500);
         });
 
-        document.addEventListener('click', function (e) {
-            if (e.target !== input) lista.innerHTML = '';
+        document.addEventListener('click', function (evento) {
+            if (evento.target !== campo) lista.innerHTML = '';
         });
     }
 
-    // Busca lugares na API Nominatim (OpenStreetMap)
     function buscarLugares(termo, lista, aoSelecionar) {
         const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=br&q=' + encodeURIComponent(termo);
 
@@ -72,19 +65,17 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
-    // Calcula a distância (ida e volta) pela API OSRM
     function calcularDistancia() {
-        const latOrigem = document.getElementById('cidadeOrigemLat')?.value;
-        const lonOrigem = document.getElementById('cidadeOrigemLon')?.value;
-        const latDestino = document.getElementById('destinoLat')?.value;
-        const lonDestino = document.getElementById('destinoLon')?.value;
+        const latitudeOrigem = document.getElementById('cidadeOrigemLat')?.value;
+        const longitudeOrigem = document.getElementById('cidadeOrigemLon')?.value;
+        const latitudeDestino = document.getElementById('destinoLat')?.value;
+        const longitudeDestino = document.getElementById('destinoLon')?.value;
         const campoKm = document.getElementById('qtdKm');
 
-        // Só calcula com origem e destino escolhidos na lista
-        if (!latOrigem || !lonOrigem || !latDestino || !lonDestino || !campoKm) return;
+        if (!latitudeOrigem || !longitudeOrigem || !latitudeDestino || !longitudeDestino || !campoKm) return;
 
         const url = 'https://router.project-osrm.org/route/v1/driving/'
-            + lonOrigem + ',' + latOrigem + ';' + lonDestino + ',' + latDestino
+            + longitudeOrigem + ',' + latitudeOrigem + ';' + longitudeDestino + ',' + latitudeDestino
             + '?overview=false';
 
         fetch(url)
@@ -94,12 +85,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     const distanciaMetros = dados.routes[0].distance;
                     const idaEVoltaKm = (distanciaMetros / 1000) * 2;
                     campoKm.value = idaEVoltaKm.toFixed(1);
-                    // Avisa a tela que o km mudou (recalcula o orçamento)
                     campoKm.dispatchEvent(new Event('input', { bubbles: true }));
                 }
             })
             .catch(function () {
-                // Serviço fora do ar: o campo é preenchido manualmente
             });
     }
 });

@@ -13,16 +13,15 @@ $dataInicio = trim($_GET['dataInicio'] ?? date('Y-m-01'));
 $dataFim    = trim($_GET['dataFim'] ?? date('Y-m-d'));
 
 $dataInicioRelatorio = mysqli_real_escape_string($conexao, $dataInicio);
-$dataFimRelato    = mysqli_real_escape_string($conexao, $dataFim);
+$dataFimRelatorio    = mysqli_real_escape_string($conexao, $dataFim);
 
-// Filtro de situação. Vendas e fretamentos usam status diferentes, então cada situação
-// vira uma lista de status para cada um (valores fixos, não vêm do usuário).
 $situacoes = [
     'prontos'    => ['Prontos',    ['Concluído'],                ['Aprovado']],
     'pendentes'  => ['Pendentes',  ['Em andamento'],             ['Orçamento', 'Rascunho']],
     'cancelados' => ['Cancelados', ['Cancelado'],                ['Cancelado']],
     'todos'      => ['Todos',      null,                         null],
 ];
+
 $situacao = $_GET['situacao'] ?? 'prontos';
 if (!isset($situacoes[$situacao])) {
     $situacao = 'prontos';
@@ -33,18 +32,19 @@ function filtroStatus($coluna, $lista)
     if ($lista === null) {
         return '';
     }
+
     return " AND $coluna IN ('" . implode("','", $lista) . "')";
 }
+
 $filtroVenda      = filtroStatus('venda.status', $situacoes[$situacao][1]);
 $filtroFretamento = filtroStatus('fretamento.status', $situacoes[$situacao][2]);
-
 
 $sqlVendas = "SELECT
             venda.*,
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial
         FROM tbvenda venda
         LEFT JOIN tbCliente cliente ON venda.idCliente = cliente.idCliente
-        WHERE venda.dataVenda BETWEEN '$dataInicioRelatorio' AND '$dataFimRelato'
+        WHERE venda.dataVenda BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio'
         $filtroVenda
         ORDER BY venda.dataVenda DESC";
 $resultadoVendas = mysqli_query($conexao, $sqlVendas);
@@ -54,14 +54,14 @@ $sqlFretamentos = "SELECT
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial
         FROM tbFretamento fretamento
         LEFT JOIN tbCliente cliente ON fretamento.idCliente = cliente.idCliente
-        WHERE DATE(fretamento.dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelato'
+        WHERE DATE(fretamento.dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio'
         $filtroFretamento
         ORDER BY fretamento.dataHoraSaida DESC";
 $resultadoFretamentos = mysqli_query($conexao, $sqlFretamentos);
 
-$resumoVendas = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(valorRecebido), 0) AS soma FROM tbvenda venda WHERE dataVenda BETWEEN '$dataInicioRelatorio' AND '$dataFimRelato' $filtroVenda"));
+$resumoVendas = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(valorRecebido), 0) AS soma FROM tbvenda venda WHERE dataVenda BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroVenda"));
 
-$resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(preco), 0) AS soma FROM tbFretamento fretamento WHERE DATE(dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelato' $filtroFretamento"));
+$resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(preco), 0) AS soma FROM tbFretamento fretamento WHERE DATE(dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroFretamento"));
 ?>
 
 <!DOCTYPE html>
@@ -81,10 +81,6 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
         <section class="container py-5">
 
             <div class="d-flex align-items-center">
-                <!-- <button type="button" class="botao-voltar" onclick="window.location.href='adminvt.php'">
-                    <i class="bi bi-bar-chart-fill fs-4"></i>
-                </button>
-                <i class="bi bi-arrow-right-short"></i> -->
                 <h3><strong>Relatórios</strong></h3>
             </div>
 
@@ -99,10 +95,9 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                 </div>
                 <div>
                     <label class="form-label mb-1">Situação</label>
-                    <!-- Troca a situação e recarrega o relatório -->
                     <select class="form-select" name="situacao" onchange="this.form.submit()">
-                        <?php foreach ($situacoes as $chave => $dados): ?>
-                            <option value="<?= $chave ?>" <?= $situacao === $chave ? 'selected' : '' ?>><?= $dados[0] ?></option>
+                        <?php foreach ($situacoes as $codigoSituacao => $dadosSituacao): ?>
+                            <option value="<?= $codigoSituacao ?>" <?= $situacao === $codigoSituacao ? 'selected' : '' ?>><?= $dadosSituacao[0] ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -110,14 +105,11 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
 
                 <button type="button" class="ms-auto text-decoration-none btn btn-dark my-1 d-print-none" onclick="window.print()">Imprimir relatório</button>
 
-                <!-- Função para imprimir o relatório -->
-
                 <script>
-                    function printReport() {
+                    function imprimirRelatorio() {
                         window.print();
                     }
                 </script>
-
             </form>
 
             <div class="row g-4 mt-2 d-print-none">
@@ -157,12 +149,12 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if (mysqli_num_rows($resultadoVendas) === 0) { ?>
+                                    <?php if (mysqli_num_rows($resultadoVendas) === 0): ?>
                                         <tr>
                                             <td colspan="5" class="text-center text-muted py-4">Nenhuma venda no período.</td>
                                         </tr>
-                                    <?php } else { ?>
-                                        <?php while ($venda = mysqli_fetch_assoc($resultadoVendas)) { ?>
+                                    <?php else: ?>
+                                        <?php while ($venda = mysqli_fetch_assoc($resultadoVendas)): ?>
                                             <?php
                                             $nomeCliente = $venda['clienteTipo'] === 'PJ'
                                                 ? $venda['clienteRazaoSocial']
@@ -175,8 +167,8 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                                                 <td>R$ <?= number_format((float) $venda['valorRecebido'], 2, ',', '.') ?></td>
                                                 <td><?= htmlspecialchars($venda['status']) ?></td>
                                             </tr>
-                                        <?php } ?>
-                                    <?php } ?>
+                                        <?php endwhile; ?>
+                                    <?php endif; ?>
                                 </tbody>
                             </table>
                         </div>
@@ -201,12 +193,12 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if (mysqli_num_rows($resultadoFretamentos) === 0) { ?>
+                                    <?php if (mysqli_num_rows($resultadoFretamentos) === 0): ?>
                                         <tr>
                                             <td colspan="6" class="text-center text-muted py-4">Nenhum fretamento no período.</td>
                                         </tr>
-                                    <?php } else { ?>
-                                        <?php while ($fretamento = mysqli_fetch_assoc($resultadoFretamentos)) { ?>
+                                    <?php else: ?>
+                                        <?php while ($fretamento = mysqli_fetch_assoc($resultadoFretamentos)): ?>
                                             <?php
                                             $nomeCliente = $fretamento['clienteTipo'] === 'PJ'
                                                 ? $fretamento['clienteRazaoSocial']
@@ -220,8 +212,8 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                                                 <td>R$ <?= number_format((float) $fretamento['preco'], 2, ',', '.') ?></td>
                                                 <td><?= htmlspecialchars($fretamento['status']) ?></td>
                                             </tr>
-                                        <?php } ?>
-                                    <?php } ?>
+                                        <?php endwhile; ?>
+                                    <?php endif; ?>
                                 </tbody>
                             </table>
                         </div>

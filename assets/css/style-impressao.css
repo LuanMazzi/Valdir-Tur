@@ -1,7 +1,6 @@
 @media print {
-    /* Oculta a sidebar (ajuste o seletor conforme a tag/classe usada em sidebar-admin.php, ex: aside, nav, .sidebar) */
-    aside, 
+    aside,
     .sidebar {
         display: none !important;
     }
-     }
+}

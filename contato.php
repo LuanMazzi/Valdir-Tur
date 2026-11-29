@@ -2,30 +2,20 @@
 require_once(__DIR__ . '/config/config.php');
 require_once(__DIR__ . '/config/conexao.php');
 
-
-
 if (isset($_POST['enviar'])) {
-
-    // Dados do formulário
     $nome = urlencode($_POST['nome'] ?? '');
     $email = urlencode($_POST['email'] ?? '');
     $mensagem = urlencode($_POST['mensagem'] ?? '');
 
-    // Número do WhatsApp de destino (país + DDD + número)
-    $numero_whatsapp = "5544984641251"; 
+    $numeroWhatsapp = "5544984641251";
 
-    // Mensagem
     $texto = "Olá, sou $nome." . " E-mail: $email. " . "Mensagem: $mensagem";
 
-    // Link do WhatsApp
-    $url = "https://wa.me/{$numero_whatsapp}?text={$texto}";
+    $url = "https://wa.me/{$numeroWhatsapp}?text={$texto}";
 
-    // Abre o WhatsApp
     header("Location: $url");
     exit;
-
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -57,9 +47,8 @@ if (isset($_POST['enviar'])) {
                         <textarea class="form-control" name="mensagem" id="mensagem" rows="3" placeholder="Digite sua mensagem"></textarea>
                     </div>
 
-                    
                     <button style="background-color: #2B5FED; color: white;" class="btn me-md-2" name="enviar"
-                    type="submit">ENVIAR MENSAGEM</button>
+                        type="submit">ENVIAR MENSAGEM</button>
 
                 </div>
             </div>
@@ -67,7 +56,6 @@ if (isset($_POST['enviar'])) {
     </section>
 
     <?php include 'includes/footer.php'; ?>
-
 </body>
 
 </html>

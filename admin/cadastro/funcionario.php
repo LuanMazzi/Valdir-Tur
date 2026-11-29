@@ -1,20 +1,17 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-cpf.php');
 require_once(__DIR__ . '/../../includes/validar-contato.php');
 require_once(__DIR__ . '/../../includes/validar-idade.php');
 
-// Devolve o valor digitado (mantém os dados no formulário após um erro)
 function valor($campo)
 {
     return htmlspecialchars($_POST[$campo] ?? '');
@@ -25,9 +22,7 @@ if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Funcionário cadastrado com sucesso!</div>";
 }
 
-// Salvar: recebe os dados do formulário e grava no banco
 if (isset($_POST['salvar'])) {
-
     $nome           = mysqli_real_escape_string($conexao, $_POST['nome'] ?? '');
     $sobrenome      = mysqli_real_escape_string($conexao, $_POST['sobrenome'] ?? '');
     $CPF            = mysqli_real_escape_string($conexao, $_POST['CPF'] ?? '');
@@ -45,7 +40,6 @@ if (isset($_POST['salvar'])) {
     $numero         = mysqli_real_escape_string($conexao, $_POST['numero'] ?? '');
     $status         = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Comando SQL
     $sql = "INSERT INTO `tbfuncionario` (
         `nome`, `sobrenome`, `CPF`, `RG`, `dataNascimento`, `telefone`,
         `email`, `funcao`, `senha`, `cidade`, `UF`, `CEP`, `logradouro`,
@@ -56,7 +50,6 @@ if (isset($_POST['salvar'])) {
         '$bairro', '$numero', '$status'
     )";
 
-    // Validações: CPF, idade mínima (18 anos) e confirmação de senha
     if (($_POST['RG'] ?? '') !== '' && !validarRG($_POST['RG'])) {
         $mensagem = "<div class='alert alert-danger'>RG inválido. Digite só números (o último pode ser X), de 5 a 14 caracteres.</div>";
     } elseif (!validarTelefone($_POST['telefone'] ?? '')) {
@@ -75,11 +68,11 @@ if (isset($_POST['salvar'])) {
 
             header('Location: funcionario.php?sucesso=1');
             exit;
-        } catch (mysqli_sql_exception $e) {
-            if (str_contains($e->getMessage(), 'Duplicate entry')) {
+        } catch (mysqli_sql_exception $excecao) {
+            if (str_contains($excecao->getMessage(), 'Duplicate entry')) {
                 $mensagem = "<div class='alert alert-danger'>Já existe um funcionário cadastrado com esse CPF.</div>";
             } else {
-                $mensagem = "<div class='alert alert-danger'>Erro ao cadastrar funcionário: " . htmlspecialchars($e->getMessage()) . "</div>";
+                $mensagem = "<div class='alert alert-danger'>Erro ao cadastrar funcionário: " . htmlspecialchars($excecao->getMessage()) . "</div>";
             }
         }
     }
@@ -100,160 +93,148 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
-    <section class="container py-5">
+        <section class="container py-5">
+            <form method="POST">
+                <button type="button" class="botao-voltar" onclick="window.location.href='../listas/funcionarios.php'">
+                    <i class="bi bi-person-badge fs-4"></i>
+                </button>
+                <i class="bi bi-arrow-right-short"></i>
+                <label class="pb-2"><strong>Adicionar funcionário</strong></label>
 
-        <form method="POST">
-            <button type="button" class="botao-voltar" onclick="window.location.href='../listas/funcionarios.php'">
-                <i class="bi bi-person-badge fs-4"></i>
-            </button>
-            <i class="bi bi-arrow-right-short"></i>
-            <label class="pb-2"><strong>Adicionar funcionário</strong></label>
+                <?= $mensagem ?>
 
-            <?= $mensagem ?>
+                <div class="row">
+                    <div class="col-lg-8 col-md-12">
+                        <div class="card-principal">
+                            <div class="card-principal-conteudo">
+                                <label class="py-2">Nome</label>
+                                <input class="form-control" type="text" name="nome" placeholder="Nome"
+                                    value="<?= valor('nome') ?>" required>
 
-            <div class="row">
-                <!-- Coluna da esquerda -->
-                <div class="col-lg-8 col-md-12">
-                    <!-- Card: Dados do funcionário -->
-                    <div class="card-principal">
-                        <div class="card-principal-conteudo">
-                            <label class="py-2">Nome</label>
-                            <input class="form-control" type="text" name="nome" placeholder="Nome"
-                                value="<?= valor('nome') ?>" required>
+                                <label class="py-2">Sobrenome</label>
+                                <input class="form-control" type="text" name="sobrenome" placeholder="Sobrenome"
+                                    value="<?= valor('sobrenome') ?>" required>
 
-                            <label class="py-2">Sobrenome</label>
-                            <input class="form-control" type="text" name="sobrenome" placeholder="Sobrenome"
-                                value="<?= valor('sobrenome') ?>" required>
-
-                            <label class="py-2">Data de nascimento</label>
-                            <input type="date" class="form-control" id="dataNascimento" name="dataNascimento"
-                                max="<?= date('Y-m-d', strtotime('-18 years')) ?>" value="<?= valor('dataNascimento') ?>" required>
-                            <small class="text-muted">Idade mínima: 18 anos</small>
-
-                            <div class="col-auto">
-                                <label class="d-block py-2">Função</label>
-                                <select class="form-select" name="funcao" id="selectFuncao">
-                                    <option <?= empty($_POST['funcao']) ? 'selected' : '' ?> disabled>Selecione</option>
-                                    <?php foreach ($funcoes as $funcao): ?>
-                                        <option value="<?= $funcao ?>" <?= ($_POST['funcao'] ?? '') === $funcao ? 'selected' : '' ?>><?= $funcao ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-
-                            <label class="py-2">CPF</label>
-                            <input class="form-control" type="text" name="CPF" placeholder="CPF" maxlength="11"
-                                value="<?= valor('CPF') ?>" required>
-                            <small class="text-muted">Escreva sem pontos e traços</small>
-
-                            <?php $semRG = isset($_POST['semRG']); ?>
-                            <label class="d-block py-2">RG</label>
-                            <input class="form-control" type="text" name="RG" id="campoRG" placeholder="RG" oninput="this.value = this.value.replace(/[^0-9Xx]/g, '').toUpperCase()" maxlength="14" inputmode="text"
-                                value="<?= valor('RG') ?>" <?= $semRG ? 'disabled' : 'required' ?>>
-                            <div class="form-check mt-1">
-                                <input class="form-check-input" type="checkbox" name="semRG" id="semRG"
-                                    <?= $semRG ? 'checked' : '' ?>
-                                    onchange="const rg = document.getElementById('campoRG'); rg.disabled = this.checked; rg.required = !this.checked; if (this.checked) rg.value = '';">
-                                <label class="form-check-label" for="semRG">Não usar RG</label>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">Telefone</label>
-                                    <input class="form-control" type="text" name="telefone" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="11" inputmode="numeric"
-                                        placeholder="DDD + número (só números)" value="<?= valor('telefone') ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">E-Mail</label>
-                                    <input class="form-control" type="email" name="email" placeholder="E-mail"
-                                        value="<?= valor('email') ?>" required>
-                                </div>
-                            </div>
-
-                            <label class="py-2">Senha de acesso</label>
-                            <input class="form-control" type="password" name="senha" placeholder="Senha para login" minlength="6">
-
-                            <label class="py-2">Confirmar senha</label>
-                            <input class="form-control" type="password" name="confirmarSenha" placeholder="Repita a senha" minlength="6">
-
-                        </div>
-                    </div>
-
-                    <!-- Card: Endereço -->
-                    <div class="card-principal mt-4">
-                        <div class="card-principal-conteudo">
-                            <strong><label>Endereço</label></strong> <br>
-                            <div class="row g-2 align-items-end">
+                                <label class="py-2">Data de nascimento</label>
+                                <input type="date" class="form-control" id="dataNascimento" name="dataNascimento"
+                                    max="<?= date('Y-m-d', strtotime('-18 years')) ?>" value="<?= valor('dataNascimento') ?>" required>
+                                <small class="text-muted">Idade mínima: 18 anos</small>
 
                                 <div class="col-auto">
-                                    <label class="d-block py-2">Cidade</label>
-                                    <input class="form-control" type="text" name="cidade" placeholder="Cidade"
-                                        value="<?= valor('cidade') ?>" required>
-                                </div>
-
-                                <div class="col-auto">
-                                    <label class="d-block py-2">UF</label>
-                                    <select class="form-select" name="UF" id="selectUF" style="width: 100px;" required>
-                                        <option <?= empty($_POST['UF']) ? 'selected' : '' ?> disabled value="">UF</option>
-                                        <?php foreach ($ufs as $uf): ?>
-                                            <option value="<?= $uf ?>" <?= ($_POST['UF'] ?? '') === $uf ? 'selected' : '' ?>><?= $uf ?></option>
+                                    <label class="d-block py-2">Função</label>
+                                    <select class="form-select" name="funcao" id="selectFuncao">
+                                        <option <?= empty($_POST['funcao']) ? 'selected' : '' ?> disabled>Selecione</option>
+                                        <?php foreach ($funcoes as $funcao): ?>
+                                            <option value="<?= $funcao ?>" <?= ($_POST['funcao'] ?? '') === $funcao ? 'selected' : '' ?>><?= $funcao ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
 
-                                <div class="col-auto">
-                                    <label class="d-block py-2">CEP</label>
-                                    <input class="form-control" type="text" name="CEP" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="8" inputmode="numeric" placeholder="Só números"
-                                        value="<?= valor('CEP') ?>" required>
+                                <label class="py-2">CPF</label>
+                                <input class="form-control" type="text" name="CPF" placeholder="CPF" maxlength="11"
+                                    value="<?= valor('CPF') ?>" required>
+                                <small class="text-muted">Escreva sem pontos e traços</small>
+
+                                <?php $semRG = isset($_POST['semRG']); ?>
+                                <label class="d-block py-2">RG</label>
+                                <input class="form-control" type="text" name="RG" id="campoRG" placeholder="RG" oninput="this.value = this.value.replace(/[^0-9Xx]/g, '').toUpperCase()" maxlength="14" inputmode="text"
+                                    value="<?= valor('RG') ?>" <?= $semRG ? 'disabled' : 'required' ?>>
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" name="semRG" id="semRG"
+                                        <?= $semRG ? 'checked' : '' ?>
+                                        onchange="const campoRG = document.getElementById('campoRG'); campoRG.disabled = this.checked; campoRG.required = !this.checked; if (this.checked) campoRG.value = '';">
+                                    <label class="form-check-label" for="semRG">Não usar RG</label>
                                 </div>
 
-                                <div class="col-auto">
-                                    <label class="d-block py-2">Logradouro</label>
-                                    <input class="form-control" type="text" name="logradouro"
-                                        placeholder="Logradouro" value="<?= valor('logradouro') ?>" required>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Telefone</label>
+                                        <input class="form-control" type="text" name="telefone" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="11" inputmode="numeric"
+                                            placeholder="DDD + número (só números)" value="<?= valor('telefone') ?>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">E-Mail</label>
+                                        <input class="form-control" type="email" name="email" placeholder="E-mail"
+                                            value="<?= valor('email') ?>" required>
+                                    </div>
                                 </div>
 
-                                <div class="col-auto">
-                                    <label class="d-block py-2">Bairro</label>
-                                    <input class="form-control" type="text" name="bairro" placeholder="Bairro"
-                                        value="<?= valor('bairro') ?>" required>
-                                </div>
-                          
+                                <label class="py-2">Senha de acesso</label>
+                                <input class="form-control" type="password" name="senha" placeholder="Senha para login" minlength="6">
 
-                                <div class="col-auto">
-                                    <label class="d-block py-2">Número</label>
-                                    <input class="form-control" type="text" name="numero" placeholder="Número"
-                                        value="<?= valor('numero') ?>" required>
+                                <label class="py-2">Confirmar senha</label>
+                                <input class="form-control" type="password" name="confirmarSenha" placeholder="Repita a senha" minlength="6">
+                            </div>
+                        </div>
+
+                        <div class="card-principal mt-4">
+                            <div class="card-principal-conteudo">
+                                <strong><label>Endereço</label></strong> <br>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-auto">
+                                        <label class="d-block py-2">Cidade</label>
+                                        <input class="form-control" type="text" name="cidade" placeholder="Cidade"
+                                            value="<?= valor('cidade') ?>" required>
+                                    </div>
+
+                                    <div class="col-auto">
+                                        <label class="d-block py-2">UF</label>
+                                        <select class="form-select" name="UF" id="selectUF" style="width: 100px;" required>
+                                            <option <?= empty($_POST['UF']) ? 'selected' : '' ?> disabled value="">UF</option>
+                                            <?php foreach ($ufs as $uf): ?>
+                                                <option value="<?= $uf ?>" <?= ($_POST['UF'] ?? '') === $uf ? 'selected' : '' ?>><?= $uf ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-auto">
+                                        <label class="d-block py-2">CEP</label>
+                                        <input class="form-control" type="text" name="CEP" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="8" inputmode="numeric" placeholder="Só números"
+                                            value="<?= valor('CEP') ?>" required>
+                                    </div>
+
+                                    <div class="col-auto">
+                                        <label class="d-block py-2">Logradouro</label>
+                                        <input class="form-control" type="text" name="logradouro"
+                                            placeholder="Logradouro" value="<?= valor('logradouro') ?>" required>
+                                    </div>
+
+                                    <div class="col-auto">
+                                        <label class="d-block py-2">Bairro</label>
+                                        <input class="form-control" type="text" name="bairro" placeholder="Bairro"
+                                            value="<?= valor('bairro') ?>" required>
+                                    </div>
+
+                                    <div class="col-auto">
+                                        <label class="d-block py-2">Número</label>
+                                        <input class="form-control" type="text" name="numero" placeholder="Número"
+                                            value="<?= valor('numero') ?>" required>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
+                    <div class="col-lg-4 col-md-12">
+                        <div class="card-principal sticky-top">
+                            <div class="card-principal-conteudo">
+                                <strong><label>Status</label></strong>
+                                <select class="form-select" name="status">
+                                    <option value="Ativo" <?= ($_POST['status'] ?? '') === 'Ativo' ? 'selected' : '' ?>>Ativo</option>
+                                    <option value="Inativo" <?= ($_POST['status'] ?? '') === 'Inativo' ? 'selected' : '' ?>>Inativo</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Coluna da direita -->
-                <div class="col-lg-4 col-md-12">
-                    <!-- Card: Status -->
-                    <div class="card-principal sticky-top">
-                        <div class="card-principal-conteudo">
-                            <strong><label>Status</label></strong>
-                            <select class="form-select" name="status">
-                                <option value="Ativo" <?= ($_POST['status'] ?? '') === 'Ativo' ? 'selected' : '' ?>>Ativo</option>
-                                <option value="Inativo" <?= ($_POST['status'] ?? '') === 'Inativo' ? 'selected' : '' ?>>Inativo</option>
-                            </select>
-                        </div>
-                    </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button style="background-color: #0b5ed7; color: white;" class="btn me-md-2" name="salvar"
+                        type="submit">Salvar</button>
                 </div>
 
-            </div>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                <button style="background-color: #0b5ed7; color: white;" class="btn me-md-2" name="salvar"
-                    type="submit">Salvar</button>
-            </div>
-
-            
-        </form>
-    </section>
-    <script src="/ValdirTur/assets/js/protecao-form.js"></script>
+            </form>
+        </section>
+        <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>
 

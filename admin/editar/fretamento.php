@@ -1,13 +1,11 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/agenda.php');
@@ -17,10 +15,7 @@ $erro = "";
 $sucesso = false;
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
-
-// Salvar: recebe os dados do formulário e atualiza no banco
 if (isset($_POST['salvar'])) {
-
     $id               = mysqli_real_escape_string($conexao, $_POST['id'] ?? '');
     $idVeiculo        = mysqli_real_escape_string($conexao, $_POST['idVeiculo'] ?? '');
     $idCliente        = mysqli_real_escape_string($conexao, $_POST['idCliente'] ?? '');
@@ -35,10 +30,9 @@ if (isset($_POST['salvar'])) {
     $valorKm          = mysqli_real_escape_string($conexao, ($_POST['valorKm'] ?? '') !== '' ? $_POST['valorKm'] : '0');
     $preco            = mysqli_real_escape_string($conexao, $_POST['preco'] ?? '0');
     $valorSinal       = mysqli_real_escape_string($conexao, ($_POST['valorSinal'] ?? '') !== '' ? $_POST['valorSinal'] : '0');
-    $qtdPassageiros  = mysqli_real_escape_string($conexao, $_POST['qtdPassageiros'] ?? '0');
+    $qtdPassageiros   = mysqli_real_escape_string($conexao, $_POST['qtdPassageiros'] ?? '0');
     $status           = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
-    // Comando SQL
     $sql = "UPDATE `tbFretamento` SET
         `idVeiculo` = '$idVeiculo',
         `idCliente` = '$idCliente',
@@ -57,10 +51,8 @@ if (isset($_POST['salvar'])) {
         `status` = '$status'
         WHERE `idFretamento` = '$id'";
 
-    // Validações: datas, agenda do veículo (ignorando este próprio fretamento) e sinal
     $erro = validarAgendaFretamento($conexao, $_POST['idVeiculo'] ?? 0, $_POST['dataHoraSaida'] ?? '', $_POST['dataHoraRetorno'] ?? '', $_POST['status'] ?? '', $id);
 
-    // Não deixa mudar a saída para o passado (manter a data que já estava salva é permitido)
     $saidaSalva = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataHoraSaida FROM tbFretamento WHERE idFretamento = " . (int) $id))['dataHoraSaida'] ?? '';
     $novaSaida  = $_POST['dataHoraSaida'] ?? '';
 
@@ -76,20 +68,17 @@ if (isset($_POST['salvar'])) {
         try {
             mysqli_query($conexao, $sql);
             $sucesso = true;
-        } catch (mysqli_sql_exception $e) {
-            $erro = "Erro ao alterar: " . $e->getMessage();
+        } catch (mysqli_sql_exception $excecao) {
+            $erro = "Erro ao alterar: " . $excecao->getMessage();
         }
     }
 }
 
-
 $idBusca = mysqli_real_escape_string($conexao, $id);
-// Busca o registro atual para preencher o formulário
 $sql = "SELECT * FROM tbFretamento WHERE idFretamento = '$idBusca'";
 $resultado = mysqli_query($conexao, $sql);
 $fretamento = mysqli_fetch_assoc($resultado);
 
-// Em caso de erro, mostra o que foi digitado em vez dos dados do banco
 if ($erro !== "") {
     $fretamento = array_merge($fretamento, $_POST);
 }
@@ -113,310 +102,295 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
     <?php include(__DIR__ . '/../../includes/sidebar-admin.php'); ?>
 
     <main class="w-100 p-4" style="overflow-y: auto;">
-    <section class="container py-5">
-        <form method="POST">
-            <button class="botao-voltar" type="button" onclick="window.location.href='../listas/fretamentos.php'">
-                <i class="bi bi-signpost-split-fill fs-4"></i>
-            </button>
-            <i class="bi bi-arrow-right-short"></i>
-            <label class="pb-2"><strong>Alterar fretamento (orçamento)</strong></label>
+        <section class="container py-5">
+            <form method="POST">
+                <button class="botao-voltar" type="button" onclick="window.location.href='../listas/fretamentos.php'">
+                    <i class="bi bi-signpost-split-fill fs-4"></i>
+                </button>
+                <i class="bi bi-arrow-right-short"></i>
+                <label class="pb-2"><strong>Alterar fretamento (orçamento)</strong></label>
 
-            <?php if ($sucesso): ?>
-                <div class="alert alert-success">Edição feita com sucesso!</div>
-            <?php endif; ?>
-            <?php if ($erro !== ""): ?>
-                <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
-            <?php endif; ?>
+                <?php if ($sucesso): ?>
+                    <div class="alert alert-success">Edição feita com sucesso!</div>
+                <?php endif; ?>
+                <?php if ($erro !== ""): ?>
+                    <div class="alert alert-danger"><?= htmlspecialchars($erro) ?></div>
+                <?php endif; ?>
 
-            <!-- ID do registro (campo oculto) -->
-            <input type="hidden" name="id" value="<?= $fretamento['idFretamento'] ?>">
+                <input type="hidden" name="id" value="<?= $fretamento['idFretamento'] ?>">
 
-            <div class="row">
-                <!-- Coluna da esquerda -->
-                <div class="col-lg-8 col-md-12">
-                    <!-- Card: Dados do fretamento -->
-                    <div class="card-principal">
-                        <div class="card-principal-conteudo">
-                            <strong><label>Cliente</label></strong>
-                            <select class="form-select" name="idCliente" required>
-                                <option value="" disabled>Selecione um cliente ativo</option>
-                                <?php while ($cliente = mysqli_fetch_assoc($resultadoClientes)): ?>
-                                    <?php $nomeExibido = $cliente['tipoCliente'] === 'PJ' ? $cliente['razaoSocial'] : trim($cliente['nome'] . ' ' . $cliente['sobrenome']); ?>
-                                    <option value="<?= $cliente['idCliente'] ?>" <?= $cliente['idCliente'] == $fretamento['idCliente'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($nomeExibido) ?>
-                                    </option>
-                                <?php endwhile; ?>
-                            </select>
+                <div class="row">
+                    <div class="col-lg-8 col-md-12">
+                        <div class="card-principal">
+                            <div class="card-principal-conteudo">
+                                <strong><label>Cliente</label></strong>
+                                <select class="form-select" name="idCliente" required>
+                                    <option value="" disabled>Selecione um cliente ativo</option>
+                                    <?php while ($cliente = mysqli_fetch_assoc($resultadoClientes)): ?>
+                                        <?php $nomeExibido = $cliente['tipoCliente'] === 'PJ' ? $cliente['razaoSocial'] : trim($cliente['nome'] . ' ' . $cliente['sobrenome']); ?>
+                                        <option value="<?= $cliente['idCliente'] ?>" <?= $cliente['idCliente'] == $fretamento['idCliente'] ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($nomeExibido) ?>
+                                        </option>
+                                    <?php endwhile; ?>
+                                </select>
 
-                            <strong><label class="d-block pt-3">Veículo</label></strong>
-                            <select class="form-select" name="idVeiculo" required>
-                                <option value="" disabled>Selecione um veículo ativo</option>
-                                <?php while ($veiculo = mysqli_fetch_assoc($resultadoVeiculos)): ?>
-                                    <option value="<?= $veiculo['idVeiculo'] ?>" <?= $veiculo['idVeiculo'] == $fretamento['idVeiculo'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($veiculo['nomeIdentificacao']) ?> (<?= htmlspecialchars($veiculo['numeracao']) ?>)
-                                    </option>
-                                <?php endwhile; ?>
-                            </select>
+                                <strong><label class="d-block pt-3">Veículo</label></strong>
+                                <select class="form-select" name="idVeiculo" required>
+                                    <option value="" disabled>Selecione um veículo ativo</option>
+                                    <?php while ($veiculo = mysqli_fetch_assoc($resultadoVeiculos)): ?>
+                                        <option value="<?= $veiculo['idVeiculo'] ?>" <?= $veiculo['idVeiculo'] == $fretamento['idVeiculo'] ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($veiculo['nomeIdentificacao']) ?> (<?= htmlspecialchars($veiculo['numeracao']) ?>)
+                                        </option>
+                                    <?php endwhile; ?>
+                                </select>
 
-                            <strong><label class="d-block pt-3">Funcionário responsável</label></strong>
-                            <select class="form-select" name="idFuncionario" required>
-                                <option value="" disabled>Selecione um funcionário ativo</option>
-                                <?php while ($funcionario = mysqli_fetch_assoc($resultadoFuncionarios)): ?>
-                                    <option value="<?= $funcionario['idFuncionario'] ?>" <?= $funcionario['idFuncionario'] == $fretamento['idFuncionario'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($funcionario['nome'] . ' ' . $funcionario['sobrenome']) ?> - <?= htmlspecialchars($funcionario['funcao']) ?>
-                                    </option>
-                                <?php endwhile; ?>
-                            </select>
+                                <strong><label class="d-block pt-3">Funcionário responsável</label></strong>
+                                <select class="form-select" name="idFuncionario" required>
+                                    <option value="" disabled>Selecione um funcionário ativo</option>
+                                    <?php while ($funcionario = mysqli_fetch_assoc($resultadoFuncionarios)): ?>
+                                        <option value="<?= $funcionario['idFuncionario'] ?>" <?= $funcionario['idFuncionario'] == $fretamento['idFuncionario'] ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($funcionario['nome'] . ' ' . $funcionario['sobrenome']) ?> - <?= htmlspecialchars($funcionario['funcao']) ?>
+                                        </option>
+                                    <?php endwhile; ?>
+                                </select>
 
-                            <label class="form-label pt-3">Destino</label>
-                            <div class="position-relative">
-                                <input class="form-control" type="text" name="destino" id="destino"
-                                    value="<?= htmlspecialchars($fretamento['destino']) ?>" autocomplete="off" required>
-                            </div>
-                            <input type="hidden" id="destinoLat">
-                            <input type="hidden" id="destinoLon">
-
-                            <label class="form-label pt-2">Cidade de Origem</label>
-                            <div class="position-relative">
-                                <input class="form-control" type="text" name="cidadeOrigem" id="cidadeOrigem"
-                                    value="<?= htmlspecialchars($fretamento['cidadeOrigem']) ?>" autocomplete="off" required>
-                            </div>
-                            <input type="hidden" id="cidadeOrigemLat">
-                            <input type="hidden" id="cidadeOrigemLon">
-                            <!-- <small class="text-muted">Se trocar origem ou destino, selecione um item da lista de sugestões pra recalcular o Km automaticamente</small> -->
-
-                            <label class="form-label pt-2">Local(is) de Embarque</label>
-                            <input class="form-control" type="text" name="locaisEmbarque"
-                                value="<?= htmlspecialchars($fretamento['locaisEmbarque']) ?>" required>
-
-                            <label class="form-label pt-2">Quantidade de Passageiros</label>
-                            <input class="form-control" type="number" name="qtdPassageiros" min="0"
-                                value="<?= htmlspecialchars($fretamento['qtdPassageiros']) ?>" required>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">Data e Hora de Saída</label>
-                                    <input type="datetime-local" class="form-control" name="dataHoraSaida"
-                                        value="<?= $dataSaidaInput ?>" required>
+                                <label class="form-label pt-3">Destino</label>
+                                <div class="position-relative">
+                                    <input class="form-control" type="text" name="destino" id="destino"
+                                        value="<?= htmlspecialchars($fretamento['destino']) ?>" autocomplete="off" required>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">Data e Hora de Retorno</label>
-                                    <input type="datetime-local" class="form-control" name="dataHoraRetorno"
-                                        value="<?= $dataRetornoInput ?>" required>
-                                </div>
-                            </div>
+                                <input type="hidden" id="destinoLat">
+                                <input type="hidden" id="destinoLon">
 
-                            <!-- Aviso de disponibilidade do veículo -->
-                            <div id="avisoAgenda" class="d-none"></div>
-
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">Quantidade de Km</label>
-                                    <input type="number" class="form-control" name="qtdKm" id="qtdKm" step="0.01" min="0"
-                                        value="<?= htmlspecialchars($fretamento['qtdKm']) ?>" required>
-                                    <small class="text-muted">O valor automático é aproximado</small>
+                                <label class="form-label pt-2">Cidade de Origem</label>
+                                <div class="position-relative">
+                                    <input class="form-control" type="text" name="cidadeOrigem" id="cidadeOrigem"
+                                        value="<?= htmlspecialchars($fretamento['cidadeOrigem']) ?>" autocomplete="off" required>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">Valor do Combustível</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">R$</span>
-                                        <input type="number" class="form-control" name="valorCombustivel" step="0.01" min="0"
-                                            value="<?= htmlspecialchars($fretamento['valorCombustivel']) ?>" required>
+                                <input type="hidden" id="cidadeOrigemLat">
+                                <input type="hidden" id="cidadeOrigemLon">
+
+                                <label class="form-label pt-2">Local(is) de Embarque</label>
+                                <input class="form-control" type="text" name="locaisEmbarque"
+                                    value="<?= htmlspecialchars($fretamento['locaisEmbarque']) ?>" required>
+
+                                <label class="form-label pt-2">Quantidade de Passageiros</label>
+                                <input class="form-control" type="number" name="qtdPassageiros" min="0"
+                                    value="<?= htmlspecialchars($fretamento['qtdPassageiros']) ?>" required>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Data e Hora de Saída</label>
+                                        <input type="datetime-local" class="form-control" name="dataHoraSaida"
+                                            value="<?= $dataSaidaInput ?>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Data e Hora de Retorno</label>
+                                        <input type="datetime-local" class="form-control" name="dataHoraRetorno"
+                                            value="<?= $dataRetornoInput ?>" required>
                                     </div>
                                 </div>
 
-                                <div class="col-md-6">
-                                    <label class="form-label pt-2">Valor do Km</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">R$</span>
-                                        <input type="number" id="valorKm" class="form-control" name="valorKm" step="0.01" min="0" placeholder="0,00"
-                                            value="<?= htmlspecialchars($fretamento['valorKm'] ?? '0') ?>">
+                                <div id="avisoAgenda" class="d-none"></div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Quantidade de Km</label>
+                                        <input type="number" class="form-control" name="qtdKm" id="qtdKm" step="0.01" min="0"
+                                            value="<?= htmlspecialchars($fretamento['qtdKm']) ?>" required>
+                                        <small class="text-muted">O valor automático é aproximado</small>
                                     </div>
-                                    <small class="text-muted">Ao mudar o km ou o valor do km, o orçamento é recalculado (km × valor do km)</small>
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Valor do Combustível</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">R$</span>
+                                            <input type="number" class="form-control" name="valorCombustivel" step="0.01" min="0"
+                                                value="<?= htmlspecialchars($fretamento['valorCombustivel']) ?>" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Valor do Km</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">R$</span>
+                                            <input type="number" id="valorKm" class="form-control" name="valorKm" step="0.01" min="0" placeholder="0,00"
+                                                value="<?= htmlspecialchars($fretamento['valorKm'] ?? '0') ?>">
+                                        </div>
+                                        <small class="text-muted">Ao mudar o km ou o valor do km, o orçamento é recalculado (km × valor do km)</small>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <label class="form-label pt-2">Valor do Orçamento</label>
-                            <div class="input-group">
-                                <span class="input-group-text">R$</span>
-                                <input type="number" id="gasto" class="form-control" name="preco" step="0.01" min="0"
-                                    value="<?= htmlspecialchars($fretamento['preco']) ?>" required>
-                            </div>
+                                <label class="form-label pt-2">Valor do Orçamento</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R$</span>
+                                    <input type="number" id="gasto" class="form-control" name="preco" step="0.01" min="0"
+                                        value="<?= htmlspecialchars($fretamento['preco']) ?>" required>
+                                </div>
 
-                            <label class="form-label pt-2">Sinal (entrada para reservar a data)</label>
-                            <div class="input-group">
-                                <span class="input-group-text">R$</span>
-                                <input type="number" id="valorSinal" class="form-control" name="valorSinal" step="0.01" min="0" placeholder="0,00"
-                                    value="<?= htmlspecialchars($fretamento['valorSinal'] ?? '0') ?>">
+                                <label class="form-label pt-2">Sinal (entrada para reservar a data)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R$</span>
+                                    <input type="number" id="valorSinal" class="form-control" name="valorSinal" step="0.01" min="0" placeholder="0,00"
+                                        value="<?= htmlspecialchars($fretamento['valorSinal'] ?? '0') ?>">
+                                </div>
+                                <small class="text-muted d-block" id="infoSinal"></small>
+                                <small class="text-warning-emphasis d-none" id="avisoSinal">Atenção: o sinal está abaixo de 10% do valor do orçamento.</small>
                             </div>
-                            <small class="text-muted d-block" id="infoSinal"></small>
-                            <small class="text-warning-emphasis d-none" id="avisoSinal">Atenção: o sinal está abaixo de 10% do valor do orçamento.</small>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-12">
+                        <div class="card-principal sticky-top">
+                            <div class="card-principal-conteudo">
+                                <strong><label>Status</label></strong>
+                                <select class="form-select" name="status" id="status" required>
+                                    <option value="Orçamento" <?= $fretamento['status'] === 'Orçamento' ? 'selected' : '' ?>>Orçamento</option>
+                                    <option value="Aprovado" <?= $fretamento['status'] === 'Aprovado' ? 'selected' : '' ?>>Aprovado</option>
+                                    <option value="Cancelado" <?= $fretamento['status'] === 'Cancelado' ? 'selected' : '' ?>>Cancelado</option>
+                                    <option value="Rascunho" <?= $fretamento['status'] === 'Rascunho' ? 'selected' : '' ?>>Rascunho</option>
+                                </select>
+                                <small class="text-muted d-block mt-2">Só fretamentos <strong>Aprovados</strong> reservam o ônibus na agenda.</small>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Coluna da direita -->
-                <div class="col-lg-4 col-md-12">
-                    <!-- Card: Status -->
-                    <div class="card-principal sticky-top">
-                        <div class="card-principal-conteudo">
-                            <strong><label>Status</label></strong>
-                            <select class="form-select" name="status" id="status" required>
-                                <option value="Orçamento" <?= $fretamento['status'] === 'Orçamento' ? 'selected' : '' ?>>Orçamento</option>
-                                <option value="Aprovado" <?= $fretamento['status'] === 'Aprovado' ? 'selected' : '' ?>>Aprovado</option>
-                                <option value="Cancelado" <?= $fretamento['status'] === 'Cancelado' ? 'selected' : '' ?>>Cancelado</option>
-                                <option value="Rascunho" <?= $fretamento['status'] === 'Rascunho' ? 'selected' : '' ?>>Rascunho</option>
-                            </select>
-                            <small class="text-muted d-block mt-2">Só fretamentos <strong>Aprovados</strong> reservam o ônibus na agenda.</small>
-                        </div>
-                    </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <button name="salvar" style="background-color: #0b5ed7; color: white;" class="btn me-md-2" type="submit">Salvar</button>
                 </div>
-            </div>
+            </form>
+        </section>
 
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                <button name="salvar" style="background-color: #0b5ed7; color: white;" class="btn me-md-2" type="submit">Salvar</button>
-            </div>
-        </form>
-    </section>
+        <script>
+            const campoOrcamento = document.getElementById('gasto');
+            const campoSinal = document.getElementById('valorSinal');
+            const campoSaida = document.querySelector('[name="dataHoraSaida"]');
+            const campoStatus = document.getElementById('status');
+            const infoSinal = document.getElementById('infoSinal');
+            const avisoSinal = document.getElementById('avisoSinal');
 
-    <script>
-        // Sinal: mostra os 10% sugeridos, o saldo a pagar e o prazo (véspera da viagem)
-        const campoOrcamento = document.getElementById('gasto');
-        const campoSinal = document.getElementById('valorSinal');
-        const campoSaida = document.querySelector('[name="dataHoraSaida"]');
-        const campoStatus = document.getElementById('status');
-        const infoSinal = document.getElementById('infoSinal');
-        const avisoSinal = document.getElementById('avisoSinal');
+            function formatarEmReais(valor) {
+                return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
 
-        function reais(valor) {
-            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
+            function atualizarSinal() {
+                const total = parseFloat(campoOrcamento.value) || 0;
+                const sinal = parseFloat(campoSinal.value) || 0;
+                let texto = '';
 
-        function atualizarSinal() {
-            const total = parseFloat(campoOrcamento.value) || 0;
-            const sinal = parseFloat(campoSinal.value) || 0;
-            let texto = '';
+                if (total > 0) {
+                    texto = 'Sinal mínimo sugerido (10%): ' + formatarEmReais(total * 0.10) + ' | Saldo a pagar: ' + formatarEmReais(total - sinal);
 
-            if (total > 0) {
-                texto = 'Sinal mínimo sugerido (10%): ' + reais(total * 0.10) + ' | Saldo a pagar: ' + reais(total - sinal);
+                    if (campoSaida.value) {
+                        const vespera = new Date(campoSaida.value);
+                        vespera.setDate(vespera.getDate() - 1);
+                        texto += ' até ' + vespera.toLocaleDateString('pt-BR');
+                    }
+                }
 
-                if (campoSaida.value) {
-                    const vespera = new Date(campoSaida.value);
-                    vespera.setDate(vespera.getDate() - 1);
-                    texto += ' até ' + vespera.toLocaleDateString('pt-BR');
+                infoSinal.textContent = texto;
+                avisoSinal.classList.toggle('d-none', !(campoStatus.value === 'Aprovado' && total > 0 && sinal < total * 0.10));
+            }
+
+            [campoOrcamento, campoSinal, campoSaida, campoStatus].forEach(campo => {
+                campo.addEventListener('input', atualizarSinal);
+                campo.addEventListener('change', atualizarSinal);
+            });
+            atualizarSinal();
+
+            const campoKm = document.getElementById('qtdKm');
+            const campoValorKm = document.getElementById('valorKm');
+
+            function calcularOrcamento() {
+                const km = parseFloat(campoKm.value) || 0;
+                const valorKm = parseFloat(campoValorKm.value) || 0;
+
+                if (km > 0 && valorKm > 0) {
+                    campoOrcamento.value = (km * valorKm).toFixed(2);
+                    atualizarSinal();
                 }
             }
 
-            infoSinal.textContent = texto;
-            avisoSinal.classList.toggle('d-none', !(campoStatus.value === 'Aprovado' && total > 0 && sinal < total * 0.10));
-        }
+            campoKm.addEventListener('input', calcularOrcamento);
+            campoValorKm.addEventListener('input', calcularOrcamento);
+        </script>
+        <script>
+            const urlAgenda = '../disponibilidade-veiculo.php';
+            const campoVeiculo = document.querySelector('[name="idVeiculo"]');
+            const campoRetorno = document.querySelector('[name="dataHoraRetorno"]');
+            const avisoAgenda = document.getElementById('avisoAgenda');
+            const idDoFretamento = document.querySelector('[name="id"]')?.value || 0;
+            let respostaAgenda = null;
+            let timerAgenda;
+            let numeroConsulta = 0;
 
-        [campoOrcamento, campoSinal, campoSaida, campoStatus].forEach(c => {
-            c.addEventListener('input', atualizarSinal);
-            c.addEventListener('change', atualizarSinal);
-        });
-        atualizarSinal();
+            function mostrarAvisoAgenda() {
+                if (!respostaAgenda) {
+                    avisoAgenda.className = 'd-none';
+                    return;
+                }
 
-        // Orçamento = km × valor do km. Só recalcula quando o km ou o valor do km são alterados na tela
-        // (abrir um fretamento já salvo não muda o preço)
-        const campoKm = document.getElementById('qtdKm');
-        const campoValorKm = document.getElementById('valorKm');
+                if (respostaAgenda.passado) {
+                    avisoAgenda.className = 'alert alert-danger py-2 mt-2 mb-0';
+                    avisoAgenda.textContent = respostaAgenda.mensagem;
+                    return;
+                }
 
-        function calcularOrcamento() {
-            const km = parseFloat(campoKm.value) || 0;
-            const valorKm = parseFloat(campoValorKm.value) || 0;
+                if (!respostaAgenda.conflito) {
+                    avisoAgenda.className = 'alert alert-success py-2 mt-2 mb-0';
+                    avisoAgenda.textContent = 'Veículo disponível neste período.';
+                    return;
+                }
 
-            if (km > 0 && valorKm > 0) {
-                campoOrcamento.value = (km * valorKm).toFixed(2);
-                atualizarSinal();
-            }
-        }
-
-        campoKm.addEventListener('input', calcularOrcamento);
-        campoValorKm.addEventListener('input', calcularOrcamento);
-    </script>
-    <script>
-        // Aviso de disponibilidade: consulta a agenda assim que veículo e datas estão preenchidos
-        // (usa campoSaida e campoStatus, definidos no script acima)
-        const urlAgenda = '../disponibilidade-veiculo.php';
-        const campoVeiculo = document.querySelector('[name="idVeiculo"]');
-        const campoRetorno = document.querySelector('[name="dataHoraRetorno"]');
-        const avisoAgenda = document.getElementById('avisoAgenda');
-        const idDoFretamento = document.querySelector('[name="id"]')?.value || 0;
-        let respostaAgenda = null;
-        let timerAgenda;
-        let numeroConsulta = 0;
-
-        // Monta o aviso conforme o resultado da consulta e o status escolhido
-        function mostrarAvisoAgenda() {
-            if (!respostaAgenda) {
-                avisoAgenda.className = 'd-none';
-                return;
+                const aprovando = campoStatus.value === 'Aprovado';
+                avisoAgenda.className = 'alert py-2 mt-2 mb-0 ' + (aprovando ? 'alert-danger' : 'alert-warning');
+                avisoAgenda.textContent = respostaAgenda.mensagem + (aprovando
+                    ? ' Não será possível salvar como Aprovado: escolha outro veículo ou outras datas.'
+                    : ' Você ainda pode salvar como orçamento, mas não poderá aprovar enquanto houver conflito.');
             }
 
-            // Data de saída no passado (verificado no PHP)
-            if (respostaAgenda.passado) {
-                avisoAgenda.className = 'alert alert-danger py-2 mt-2 mb-0';
-                avisoAgenda.textContent = respostaAgenda.mensagem;
-                return;
+            function verificarAgenda() {
+                clearTimeout(timerAgenda);
+                const consulta = ++numeroConsulta;
+                respostaAgenda = null;
+                mostrarAvisoAgenda();
+
+                if (!campoVeiculo.value || !campoSaida.value || !campoRetorno.value) return;
+
+                if (new Date(campoRetorno.value) <= new Date(campoSaida.value)) {
+                    avisoAgenda.className = 'alert alert-warning py-2 mt-2 mb-0';
+                    avisoAgenda.textContent = 'A data de retorno deve ser depois da data de saída.';
+                    return;
+                }
+
+                timerAgenda = setTimeout(function () {
+                    const parametros = new URLSearchParams({
+                        idVeiculo: campoVeiculo.value,
+                        saida: campoSaida.value,
+                        retorno: campoRetorno.value,
+                        ignorar: idDoFretamento
+                    });
+
+                    fetch(urlAgenda + '?' + parametros)
+                        .then(resposta => resposta.json())
+                        .then(dados => {
+                            if (consulta !== numeroConsulta) return;
+                            respostaAgenda = dados;
+                            mostrarAvisoAgenda();
+                        })
+                        .catch(() => {});
+                }, 300);
             }
 
-            if (!respostaAgenda.conflito) {
-                avisoAgenda.className = 'alert alert-success py-2 mt-2 mb-0';
-                avisoAgenda.textContent = 'Veículo disponível neste período.';
-                return;
-            }
-
-            const aprovando = campoStatus.value === 'Aprovado';
-            avisoAgenda.className = 'alert py-2 mt-2 mb-0 ' + (aprovando ? 'alert-danger' : 'alert-warning');
-            avisoAgenda.textContent = respostaAgenda.mensagem + (aprovando
-                ? ' Não será possível salvar como Aprovado: escolha outro veículo ou outras datas.'
-                : ' Você ainda pode salvar como orçamento, mas não poderá aprovar enquanto houver conflito.');
-        }
-
-        function verificarAgenda() {
-            clearTimeout(timerAgenda);
-            const consulta = ++numeroConsulta;
-            respostaAgenda = null;
-            mostrarAvisoAgenda();
-
-            if (!campoVeiculo.value || !campoSaida.value || !campoRetorno.value) return;
-
-            if (new Date(campoRetorno.value) <= new Date(campoSaida.value)) {
-                avisoAgenda.className = 'alert alert-warning py-2 mt-2 mb-0';
-                avisoAgenda.textContent = 'A data de retorno deve ser depois da data de saída.';
-                return;
-            }
-
-            // Espera um instante após a última alteração antes de consultar
-            timerAgenda = setTimeout(function () {
-                const parametros = new URLSearchParams({
-                    idVeiculo: campoVeiculo.value,
-                    saida: campoSaida.value,
-                    retorno: campoRetorno.value,
-                    ignorar: idDoFretamento
-                });
-
-                fetch(urlAgenda + '?' + parametros)
-                    .then(resposta => resposta.json())
-                    .then(dados => {
-                        if (consulta !== numeroConsulta) return; // chegou uma resposta mais nova
-                        respostaAgenda = dados;
-                        mostrarAvisoAgenda();
-                    })
-                    .catch(() => {}); // sem resposta: o servidor confere de novo ao salvar
-            }, 300);
-        }
-
-        [campoVeiculo, campoSaida, campoRetorno].forEach(c => {
-            c.addEventListener('input', verificarAgenda);
-            c.addEventListener('change', verificarAgenda);
-        });
-        campoStatus.addEventListener('change', mostrarAvisoAgenda);
-        verificarAgenda();
-    </script>
-    <script src="/ValdirTur/assets/js/mapa-livre.js"></script>
-    <script src="/ValdirTur/assets/js/protecao-form.js"></script>
+            [campoVeiculo, campoSaida, campoRetorno].forEach(campo => {
+                campo.addEventListener('input', verificarAgenda);
+                campo.addEventListener('change', verificarAgenda);
+            });
+            campoStatus.addEventListener('change', mostrarAvisoAgenda);
+            verificarAgenda();
+        </script>
+        <script src="/ValdirTur/assets/js/mapa-livre.js"></script>
+        <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>
 

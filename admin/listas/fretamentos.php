@@ -1,16 +1,13 @@
 <?php
 session_start();
 
-// Acesso apenas para admin logado
 if (!isset($_SESSION['admin'])) {
     header('Location: /ValdirTur/login.php');
     exit;
 }
 
-// Configurações e conexão com o banco
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
-
 
 if (isset($_GET['excluir'])) {
     $id = mysqli_real_escape_string($conexao, $_GET['excluir']);
@@ -18,7 +15,6 @@ if (isset($_GET['excluir'])) {
     header('Location: fretamentos.php');
     exit;
 }
-
 
 $busca = trim($_GET['busca'] ?? '');
 $where = "";
@@ -28,7 +24,6 @@ if ($busca !== "") {
         OR cliente.nome LIKE '%$buscaTabela%' OR cliente.sobrenome LIKE '%$buscaTabela%' OR cliente.razaoSocial LIKE '%$buscaTabela%'
         OR veiculo.nomeIdentificacao LIKE '%$buscaTabela%'";
 }
-
 
 $sql = "SELECT
             fretamento.*,
@@ -43,6 +38,7 @@ $sql = "SELECT
         ORDER BY fretamento.idFretamento DESC";
 $resultado = mysqli_query($conexao, $sql);
 ?>
+
 <!DOCTYPE html>
 <html lang="pt_BR">
 <title>Fretamentos</title>
@@ -64,41 +60,38 @@ $resultado = mysqli_query($conexao, $sql);
                 </a>
             </div>
 
-            <!-- Campo de busca -->
             <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
             <?php if (mysqli_num_rows($resultado) === 0): ?>
-                <!-- Sem registros: só a mensagem -->
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
                     <?= $busca !== '' ? 'Nenhum resultado para "' . htmlspecialchars($busca) . '".' : 'Nenhum fretamento cadastrado.' ?>
                 </div>
             <?php else: ?>
-            <div class="row mt-3">
-                <!-- Tabela -->
-                <div class="col-md-12">
-                    <div class="card-principal">
-                        <div class="card-principal-conteudo">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">N°</th>
-                                        <th scope="col">Cliente</th>
-                                        <th scope="col">Veículo</th>
-                                        <th scope="col">Destino</th>
-                                        <th scope="col">Saída</th>
-                                        <th scope="col">Valor</th>
-                                        <th scope="col">Sinal</th>
-                                        <th scope="col">Saldo</th>
-                                        <th scope="col">Status</th>
-                                        <th scope="col">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                                                            <?php while ($fretamento = mysqli_fetch_assoc($resultado)) { ?>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <div class="card-principal">
+                            <div class="card-principal-conteudo">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">N°</th>
+                                            <th scope="col">Cliente</th>
+                                            <th scope="col">Veículo</th>
+                                            <th scope="col">Destino</th>
+                                            <th scope="col">Saída</th>
+                                            <th scope="col">Valor</th>
+                                            <th scope="col">Sinal</th>
+                                            <th scope="col">Saldo</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php while ($fretamento = mysqli_fetch_assoc($resultado)): ?>
                                             <?php
                                             $nomeCliente = $fretamento['clienteTipo'] === 'PJ'
                                                 ? $fretamento['clienteRazaoSocial']
@@ -124,14 +117,14 @@ $resultado = mysqli_query($conexao, $sql);
                                                     </a>
                                                 </td>
                                             </tr>
-                                        <?php } ?>
-                                </tbody>
-                            </table>
+                                        <?php endwhile; ?>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-<?php endif; ?>
+            <?php endif; ?>
 
         </section>
     </main>

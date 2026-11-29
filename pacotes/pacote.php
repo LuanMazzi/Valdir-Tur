@@ -134,19 +134,12 @@ if ($pacote) {
                                         <?= htmlspecialchars($pacote['locaisEmbarque']) ?>
                                     </div>
                                 </li>
-                                <li class="d-flex gap-3">
-                                    <i class="bi bi-people text-primary fs-5"></i>
-                                    <div>
-                                        <div class="small text-secondary">Vagas</div>
-                                        <?php if ($vagas <= 0): ?>
-                                            <span class="text-danger fw-semibold">Esgotadas</span>
-                                        <?php elseif ($vagas <= 10): ?>
-                                            <span class="text-warning-emphasis fw-semibold">Restam só <?= $vagas ?></span>
-                                        <?php else: ?>
-                                            <?= $vagas ?> disponíveis
-                                        <?php endif; ?>
-                                    </div>
-                                </li>
+                                <?php if (!$jaPassou && $vagas > 0): ?>
+                                    <li class="d-flex gap-3">
+                                        <i class="bi bi-people text-primary fs-5"></i>
+                                        <div class="text-warning-emphasis fw-semibold">Vagas limitadas! Garanta já a sua!</div>
+                                    </li>
+                                <?php endif; ?>
                             </ul>
 
                             <div class="d-grid mt-4">

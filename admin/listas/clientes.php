@@ -22,11 +22,21 @@ if (isset($_GET['excluir'])) {
 }
 
 $busca = trim($_GET['busca'] ?? '');
-$where = "";
+$tiposCliente = ['todos' => 'Todos os clientes', 'PF' => 'Pessoa Física', 'PJ' => 'Pessoa Jurídica'];
+$tipo = $_GET['tipo'] ?? 'todos';
+if (!isset($tiposCliente[$tipo])) {
+    $tipo = 'todos';
+}
+
+$condicoes = [];
 if ($busca !== "") {
     $buscaTabela = mysqli_real_escape_string($conexao, $busca);
-    $where = "WHERE nome LIKE '%$buscaTabela%' OR sobrenome LIKE '%$buscaTabela%' OR razaoSocial LIKE '%$buscaTabela%' OR email LIKE '%$buscaTabela%'";
+    $condicoes[] = "(nome LIKE '%$buscaTabela%' OR sobrenome LIKE '%$buscaTabela%' OR razaoSocial LIKE '%$buscaTabela%' OR email LIKE '%$buscaTabela%')";
 }
+if ($tipo !== 'todos') {
+    $condicoes[] = "tipoCliente = '$tipo'";
+}
+$where = $condicoes ? 'WHERE ' . implode(' AND ', $condicoes) : '';
 
 $sql = "select * from tbCliente $where";
 $resultado = mysqli_query($conexao, $sql);
@@ -57,8 +67,13 @@ $resultado = mysqli_query($conexao, $sql);
                 <div class="alert alert-danger mt-3"><?= htmlspecialchars($erroExclusao) ?></div>
             <?php endif; ?>
 
-            <form method="GET" class="d-flex mt-3" style="max-width: 400px;">
+            <form method="GET" class="d-flex mt-3" style="max-width: 600px;">
                 <input type="text" name="busca" class="form-control" placeholder="Buscar..." value="<?= htmlspecialchars($busca) ?>">
+                <select class="form-select ms-2" name="tipo" style="max-width: 190px;" onchange="this.form.submit()">
+                    <?php foreach ($tiposCliente as $valorTipo => $nomeTipo): ?>
+                        <option value="<?= $valorTipo ?>" <?= $tipo === $valorTipo ? 'selected' : '' ?>><?= $nomeTipo ?></option>
+                    <?php endforeach; ?>
+                </select>
                 <button class="btn btn-outline-secondary ms-2" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
@@ -72,7 +87,13 @@ $resultado = mysqli_query($conexao, $sql);
             <?php if ($totalRegistros === 0): ?>
                 <div class="text-center text-muted py-5">
                     <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                    <?= $busca !== '' ? 'Nenhum resultado para "' . htmlspecialchars($busca) . '".' : 'Nenhum cliente cadastrado.' ?>
+                    <?php if ($busca !== ''): ?>
+                        Nenhum resultado para "<?= htmlspecialchars($busca) ?>".
+                    <?php elseif ($tipo !== 'todos'): ?>
+                        Nenhum cliente <?= $tipo === 'PF' ? 'pessoa física' : 'pessoa jurídica' ?> cadastrado.
+                    <?php else: ?>
+                        Nenhum cliente cadastrado.
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="row mt-3">
@@ -83,6 +104,7 @@ $resultado = mysqli_query($conexao, $sql);
                                     <thead>
                                         <tr>
                                             <th scope="col">N°</th>
+                                            <th scope="col">Tipo</th>
                                             <th scope="col">Nome</th>
                                             <th scope="col">Email</th>
                                             <th scope="col">Ações</th>
@@ -92,6 +114,7 @@ $resultado = mysqli_query($conexao, $sql);
                                         <?php while ($linha = mysqli_fetch_array($resultado)): ?>
                                             <tr>
                                                 <td><?= $linha['idCliente'] ?></td>
+                                                <td><?= $linha['tipoCliente'] === 'PJ' ? 'Pessoa Jurídica' : 'Pessoa Física' ?></td>
                                                 <td><?= htmlspecialchars($linha['nome']) ?></td>
                                                 <td><?= htmlspecialchars($linha['email']) ?></td>
                                                 <td>

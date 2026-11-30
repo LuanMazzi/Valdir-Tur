@@ -66,8 +66,8 @@ if (isset($_POST['salvar'])) {
 
     // Data no passado só dá erro se a pessoa trocou a data.
     // Assim dá pra editar um fretamento antigo sem mexer na saída.
-    $salvo = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataSaida, horaSaida FROM tbFretamento WHERE idFretamento = " . (int) $id));
-    $saidaMudou = !$salvo || strtotime(inicioDoPeriodo($dataSaida, $horaSaida)) !== strtotime(inicioDoPeriodo($salvo['dataSaida'], $salvo['horaSaida']));
+    $salvo = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataSaida, horaSaida FROM tbFretamento WHERE idFretamento = " . (int) $id)) ?: ['dataSaida' => '', 'horaSaida' => ''];
+    $saidaMudou = strtotime(inicioDoPeriodo($dataSaida, $horaSaida)) !== strtotime(inicioDoPeriodo($salvo['dataSaida'], $salvo['horaSaida']));
 
     if ($erro === '' && $saidaMudou && dataNoPassado($dataSaida, $horaSaida)) {
         $erro = 'A data de saída não pode estar no passado.';

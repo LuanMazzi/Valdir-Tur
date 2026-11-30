@@ -19,8 +19,8 @@ $horaSaida   = $_GET['horaSaida'] ?? '';
 $dataRetorno = $_GET['dataRetorno'] ?? '';
 $horaRetorno = $_GET['horaRetorno'] ?? '';
 
-$salvo = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataSaida, horaSaida FROM tbFretamento WHERE idFretamento = " . (int) ($_GET['ignorar'] ?? 0)));
-$saidaMudou = !$salvo || strtotime(inicioDoPeriodo($dataSaida, $horaSaida)) !== strtotime(inicioDoPeriodo($salvo['dataSaida'], $salvo['horaSaida']));
+$salvo = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataSaida, horaSaida FROM tbFretamento WHERE idFretamento = " . (int) ($_GET['ignorar'] ?? 0))) ?: ['dataSaida' => '', 'horaSaida' => ''];
+$saidaMudou = strtotime(inicioDoPeriodo($dataSaida, $horaSaida)) !== strtotime(inicioDoPeriodo($salvo['dataSaida'], $salvo['horaSaida']));
 
 if ($saidaMudou && dataNoPassado($dataSaida, $horaSaida)) {
     echo json_encode(['passado' => true, 'mensagem' => 'A data de saída não pode estar no passado.']);

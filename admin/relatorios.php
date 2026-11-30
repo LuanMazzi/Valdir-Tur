@@ -27,7 +27,7 @@ if (!isset($listaStatus[$status])) {
     $status = 'prontos';
 }
 
-function filtroStatus($coluna, $lista)
+function filtroStatus(string $coluna, ?array $lista): string
 {
     if ($lista === null) {
         return '';

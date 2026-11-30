@@ -7,17 +7,17 @@ const STATUS_QUE_BLOQUEIAM = ['Aprovado', 'Em andamento', 'Concluído'];
 const INICIO_FRETAMENTO_SQL = "TIMESTAMP(fretamento.dataSaida, COALESCE(fretamento.horaSaida, '00:00:00'))";
 const FIM_FRETAMENTO_SQL    = "TIMESTAMP(fretamento.dataRetorno, COALESCE(fretamento.horaRetorno, '23:59:59'))";
 
-function inicioDoPeriodo($data, $hora = '')
+function inicioDoPeriodo($data, $hora = ''): string
 {
     return $data ? $data . ' ' . ($hora ?: '00:00:00') : '';
 }
 
-function fimDoPeriodo($data, $hora = '')
+function fimDoPeriodo($data, $hora = ''): string
 {
     return $data ? $data . ' ' . ($hora ?: '23:59:59') : '';
 }
 
-function formatarDataHora($data, $hora = '')
+function formatarDataHora($data, $hora = ''): string
 {
     return date('d/m/Y', strtotime($data)) . ($hora ? ' ' . substr($hora, 0, 5) : '');
 }

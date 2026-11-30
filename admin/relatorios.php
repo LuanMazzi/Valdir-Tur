@@ -12,6 +12,11 @@ require_once(__DIR__ . '/../config/conexao.php');
 $dataInicio = trim($_GET['dataInicio'] ?? date('Y-m-01'));
 $dataFim    = trim($_GET['dataFim'] ?? date('Y-m-d'));
 
+$erroPeriodo = '';
+if ($dataInicio !== '' && $dataFim !== '' && $dataInicio > $dataFim) {
+    $erroPeriodo = 'A data inicial não pode ser depois da data final. Ajuste o período para ver o relatório.';
+}
+
 $dataInicioRelatorio = mysqli_real_escape_string($conexao, $dataInicio);
 $dataFimRelatorio    = mysqli_real_escape_string($conexao, $dataFim);
 
@@ -111,6 +116,10 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                     }
                 </script>
             </form>
+
+            <?php if ($erroPeriodo !== ''): ?>
+                <div class="alert alert-danger mt-3 mb-0 d-print-none"><?= htmlspecialchars($erroPeriodo) ?></div>
+            <?php endif; ?>
 
             <div class="row g-4 mt-2 d-print-none">
                 <div class="col-md-6">

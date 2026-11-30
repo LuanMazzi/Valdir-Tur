@@ -92,7 +92,6 @@ $resultado = mysqli_query($conexao, $sql);
                                             <th scope="col">Saída</th>
                                             <th scope="col">Valor</th>
                                             <th scope="col">Sinal</th>
-                                            <th scope="col">Saldo</th>
                                             <th scope="col">Status</th>
                                             <th scope="col">Ações</th>
                                         </tr>
@@ -112,7 +111,6 @@ $resultado = mysqli_query($conexao, $sql);
                                                 <td><?= date('d/m/Y', strtotime($fretamento['dataSaida'])) . ($fretamento['horaSaida'] ? ' ' . substr($fretamento['horaSaida'], 0, 5) : '') ?></td>
                                                 <td>R$ <?= number_format($fretamento['preco'], 2, ',', '.') ?></td>
                                                 <td>R$ <?= number_format($fretamento['valorSinal'], 2, ',', '.') ?></td>
-                                                <td>R$ <?= number_format($fretamento['preco'] - $fretamento['valorSinal'], 2, ',', '.') ?></td>
                                                 <td><?= htmlspecialchars($fretamento['status']) ?></td>
                                                 <td>
                                                     <a href="../editar/fretamento.php?id=<?= $fretamento['idFretamento'] ?>" class="text-decoration-none">

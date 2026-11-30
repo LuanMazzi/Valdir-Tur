@@ -53,7 +53,7 @@ if (isset($_POST['salvar'])) {
     if (($_POST['RG'] ?? '') !== '' && !validarRG($_POST['RG'])) {
         $mensagem = "<div class='alert alert-danger'>RG inválido. Use o formato 00.000.000-0 (o último pode ser X).</div>";
     } elseif (!validarTelefone($_POST['telefone'] ?? '')) {
-        $mensagem = "<div class='alert alert-danger'>Telefone inválido. Digite apenas o DDD e o número.</div>";
+        $mensagem = "<div class='alert alert-danger'>Telefone inválido. Use o formato (00) 00000-0000.</div>";
     } elseif (!validarCEP($_POST['CEP'] ?? '')) {
         $mensagem = "<div class='alert alert-danger'>CEP inválido. Use o formato 00000-000.</div>";
     } elseif (!validarCPF($_POST['CPF'] ?? '')) {
@@ -133,7 +133,6 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                                 <label class="py-2">CPF</label>
                                 <input class="form-control" type="text" name="CPF" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"
                                     value="<?= valor('CPF') ?>" required>
-                                <small class="text-muted">Escreva sem pontos e traços</small>
 
                                 <?php $semRG = isset($_POST['semRG']); ?>
                                 <label class="d-block py-2">RG</label>

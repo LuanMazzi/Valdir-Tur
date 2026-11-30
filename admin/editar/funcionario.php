@@ -63,7 +63,7 @@ if (isset($_POST['salvar'])) {
     if (($_POST['RG'] ?? '') !== '' && !validarRG($_POST['RG'])) {
         $erro = "RG inválido. Use o formato 00.000.000-0 (o último pode ser X).";
     } elseif (!validarTelefone($_POST['telefone'] ?? '')) {
-        $erro = "Telefone inválido. Digite apenas o DDD e o número.";
+        $erro = "Telefone inválido. Use o formato (00) 00000-0000.";
     } elseif (!validarCEP($_POST['CEP'] ?? '')) {
         $erro = "CEP inválido. Use o formato 00000-000.";
     } elseif (!validarCPF($_POST['CPF'] ?? '')) {
@@ -158,7 +158,6 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                                 <label class="py-2">CPF</label>
                                 <input class="form-control" type="text" name="CPF" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"
                                     value="<?= htmlspecialchars($funcionario['CPF']) ?>" required>
-                                <small class="text-muted">Escrever sem pontos e traços</small>
 
                                 <?php
                                 $semRG = isset($_POST['salvar']) ? isset($_POST['semRG']) : trim($funcionario['RG'] ?? '') === '';

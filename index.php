@@ -4,7 +4,9 @@ session_start();
 require_once(__DIR__ . '/config/config.php');
 require_once(__DIR__ . '/config/conexao.php');
 
-$sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataSaida ASC";
+$totalPacotes = (int) mysqli_fetch_row(mysqli_query($conexao, "SELECT COUNT(*) FROM tbpacote WHERE status = 'Ativo'"))[0];
+
+$sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataSaida ASC LIMIT 3";
 $resultado = mysqli_query($conexao, $sql);
 ?>
 
@@ -77,6 +79,12 @@ $resultado = mysqli_query($conexao, $sql);
                 <?php endwhile; ?>
             <?php endif; ?>
         </div>
+
+        <?php if ($totalPacotes > 3): ?>
+            <div class="text-center mt-4">
+                <a href="/ValdirTur/pacotes/pacotes.php" class="btn btn-outline-primary btn-lg px-4">Ver mais</a>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="container mt-5">

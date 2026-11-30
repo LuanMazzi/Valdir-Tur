@@ -58,7 +58,7 @@ if (isset($_POST["salvar"])) {
         $mensagem = "<div class='alert alert-danger'>RG inválido. Use o formato 00.000.000-0 (o último pode ser X).</div>";
         $deuErro = true;
     } elseif (($_POST['telefone'] ?? '') !== '' && !validarTelefone($_POST['telefone'])) {
-        $mensagem = "<div class='alert alert-danger'>Telefone inválido. Digite apenas o DDD e o número.</div>";
+        $mensagem = "<div class='alert alert-danger'>Telefone inválido. Use o formato (00) 00000-0000.</div>";
         $deuErro = true;
     } elseif (!validarCEP($_POST['CEP'] ?? '')) {
         $mensagem = "<div class='alert alert-danger'>CEP inválido. Use o formato 00000-000.</div>";
@@ -142,7 +142,6 @@ $ufs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 
 
                                 <label class="py-2">CPF</label>
                                 <input class="form-control" type="text" name="CPF" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" value="<?= htmlspecialchars($cliente['CPF'] ?? '') ?>">
-                                <small class="text-muted">Escrever sem pontos e traços</small>
 
                                 <?php
                                 $semRG = isset($_POST['salvar']) ? isset($_POST['semRG']) : trim($cliente['RG'] ?? '') === '';
@@ -181,7 +180,6 @@ $ufs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 
 
                                     <label class="py-2">CNPJ</label>
                                     <input class="form-control" type="text" name="CNPJ" placeholder="00.000.000/0000-00" maxlength="18" value="<?= htmlspecialchars($cliente['CNPJ'] ?? '') ?>">
-                                    <small class="text-muted">Escrever sem pontos, barras e traços</small>
                                 </div>
                             </div>
                         </div>

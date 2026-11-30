@@ -1,7 +1,9 @@
 <?php
 function validarRG($rg)
 {
-    if (!preg_match('/^[0-9]{4,13}[0-9Xx]$/', $rg)) {
+    $rg = strtoupper(preg_replace('/[.\-\s]/', '', $rg));
+
+    if (!preg_match('/^[0-9]{8}[0-9X]$/', $rg)) {
         return false;
     }
 
@@ -33,5 +35,51 @@ function validarTelefone($telefone)
 
 function validarCEP($cep)
 {
+    $cep = preg_replace('/[.\-\s]/', '', $cep);
+
     return (bool) preg_match('/^[0-9]{8}$/', $cep);
+}
+
+function formatarCPF($cpf)
+{
+    $numeros = preg_replace('/[.\-\s]/', '', $cpf);
+
+    if (!preg_match('/^[0-9]{11}$/', $numeros)) {
+        return trim($cpf);
+    }
+
+    return substr($numeros, 0, 3) . '.' . substr($numeros, 3, 3) . '.' . substr($numeros, 6, 3) . '-' . substr($numeros, 9, 2);
+}
+
+function formatarCNPJ($cnpj)
+{
+    $valor = strtoupper(preg_replace('/[.\/\-\s]/', '', $cnpj));
+
+    if (!preg_match('/^[0-9A-Z]{12}[0-9]{2}$/', $valor)) {
+        return strtoupper(trim($cnpj));
+    }
+
+    return substr($valor, 0, 2) . '.' . substr($valor, 2, 3) . '.' . substr($valor, 5, 3) . '/' . substr($valor, 8, 4) . '-' . substr($valor, 12, 2);
+}
+
+function formatarRG($rg)
+{
+    $valor = strtoupper(preg_replace('/[.\-\s]/', '', $rg));
+
+    if (!preg_match('/^[0-9]{8}[0-9X]$/', $valor)) {
+        return strtoupper(trim($rg));
+    }
+
+    return substr($valor, 0, 2) . '.' . substr($valor, 2, 3) . '.' . substr($valor, 5, 3) . '-' . substr($valor, 8, 1);
+}
+
+function formatarCEP($cep)
+{
+    $numeros = preg_replace('/[.\-\s]/', '', $cep);
+
+    if (!preg_match('/^[0-9]{8}$/', $numeros)) {
+        return trim($cep);
+    }
+
+    return substr($numeros, 0, 5) . '-' . substr($numeros, 5, 3);
 }

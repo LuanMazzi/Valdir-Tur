@@ -25,8 +25,8 @@ if (isset($_GET['sucesso'])) {
 if (isset($_POST['salvar'])) {
     $nome           = mysqli_real_escape_string($conexao, $_POST['nome'] ?? '');
     $sobrenome      = mysqli_real_escape_string($conexao, $_POST['sobrenome'] ?? '');
-    $CPF            = mysqli_real_escape_string($conexao, $_POST['CPF'] ?? '');
-    $RG             = mysqli_real_escape_string($conexao, $_POST['RG'] ?? '');
+    $CPF            = mysqli_real_escape_string($conexao, formatarCPF($_POST['CPF'] ?? ''));
+    $RG             = mysqli_real_escape_string($conexao, formatarRG($_POST['RG'] ?? ''));
     $dataNascimento = mysqli_real_escape_string($conexao, $_POST['dataNascimento'] ?? '');
     $telefone       = mysqli_real_escape_string($conexao, $_POST['telefone'] ?? '');
     $email          = mysqli_real_escape_string($conexao, $_POST['email'] ?? '');
@@ -34,7 +34,7 @@ if (isset($_POST['salvar'])) {
     $senha          = mysqli_real_escape_string($conexao, password_hash($_POST['senha'] ?? '', PASSWORD_DEFAULT));
     $cidade         = mysqli_real_escape_string($conexao, $_POST['cidade'] ?? '');
     $UF             = mysqli_real_escape_string($conexao, $_POST['UF'] ?? '');
-    $CEP            = mysqli_real_escape_string($conexao, $_POST['CEP'] ?? '');
+    $CEP            = mysqli_real_escape_string($conexao, formatarCEP($_POST['CEP'] ?? ''));
     $logradouro     = mysqli_real_escape_string($conexao, $_POST['logradouro'] ?? '');
     $bairro         = mysqli_real_escape_string($conexao, $_POST['bairro'] ?? '');
     $numero         = mysqli_real_escape_string($conexao, $_POST['numero'] ?? '');
@@ -51,11 +51,11 @@ if (isset($_POST['salvar'])) {
     )";
 
     if (($_POST['RG'] ?? '') !== '' && !validarRG($_POST['RG'])) {
-        $mensagem = "<div class='alert alert-danger'>RG inválido. Digite só números (o último pode ser X), de 5 a 14 caracteres.</div>";
+        $mensagem = "<div class='alert alert-danger'>RG inválido. Use o formato 00.000.000-0 (o último pode ser X).</div>";
     } elseif (!validarTelefone($_POST['telefone'] ?? '')) {
         $mensagem = "<div class='alert alert-danger'>Telefone inválido. Digite apenas o DDD e o número.</div>";
     } elseif (!validarCEP($_POST['CEP'] ?? '')) {
-        $mensagem = "<div class='alert alert-danger'>CEP inválido. Digite os 8 números do CEP, sem traço.</div>";
+        $mensagem = "<div class='alert alert-danger'>CEP inválido. Use o formato 00000-000.</div>";
     } elseif (!validarCPF($_POST['CPF'] ?? '')) {
         $mensagem = "<div class='alert alert-danger'>CPF inválido.</div>";
     } elseif (!maiorDeIdade($_POST['dataNascimento'] ?? '')) {
@@ -131,13 +131,13 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                                 </div>
 
                                 <label class="py-2">CPF</label>
-                                <input class="form-control" type="text" name="CPF" placeholder="CPF" maxlength="11"
+                                <input class="form-control" type="text" name="CPF" placeholder="000.000.000-00" maxlength="14" inputmode="numeric"
                                     value="<?= valor('CPF') ?>" required>
                                 <small class="text-muted">Escreva sem pontos e traços</small>
 
                                 <?php $semRG = isset($_POST['semRG']); ?>
                                 <label class="d-block py-2">RG</label>
-                                <input class="form-control" type="text" name="RG" id="campoRG" placeholder="RG" oninput="this.value = this.value.replace(/[^0-9Xx]/g, '').toUpperCase()" maxlength="14" inputmode="text"
+                                <input class="form-control" type="text" name="RG" id="campoRG" placeholder="00.000.000-0" maxlength="11" inputmode="text"
                                     value="<?= valor('RG') ?>" <?= $semRG ? 'disabled' : 'required' ?>>
                                 <div class="form-check mt-1">
                                     <input class="form-check-input" type="checkbox" name="semRG" id="semRG"
@@ -189,7 +189,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
 
                                     <div class="col-auto">
                                         <label class="d-block py-2">CEP</label>
-                                        <input class="form-control" type="text" name="CEP" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="8" inputmode="numeric" placeholder="Só números"
+                                        <input class="form-control" type="text" name="CEP" maxlength="9" inputmode="numeric" placeholder="00000-000"
                                             value="<?= valor('CEP') ?>" required>
                                     </div>
 
@@ -236,6 +236,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
         </section>
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
+    <script src="/ValdirTur/assets/js/mascaras.js"></script>
 </body>
 
 </html>

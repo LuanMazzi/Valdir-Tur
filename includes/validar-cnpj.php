@@ -1,7 +1,7 @@
 <?php
 function validarCNPJ($cnpj)
 {
-    $cnpj = strtoupper($cnpj);
+    $cnpj = strtoupper(preg_replace('/[.\/\-\s]/', '', $cnpj));
 
     if (!preg_match('/^[0-9A-Z]{12}[0-9]{2}$/', $cnpj)) {
         return false;

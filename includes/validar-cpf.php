@@ -1,6 +1,8 @@
 <?php
 function validarCPF($cpf)
 {
+    $cpf = preg_replace('/[.\-\s]/', '', $cpf);
+
     if (!preg_match('/^[0-9]{11}$/', $cpf)) {
         return false;
     }

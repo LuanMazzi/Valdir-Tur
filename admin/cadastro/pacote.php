@@ -134,6 +134,7 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
 
                                 <label class="form-label pt-2">Data e Hora de Retorno</label>
                                 <input type="datetime-local" class="form-control" id="dataHoraRetorno" name="dataHoraRetorno" value="<?= valor('dataHoraRetorno') ?>" required>
+                                <div id="avisoPeriodo" class="d-none" data-procurar="fretamentos"></div>
 
                                 <label class="form-label pt-2">Duração Estimada</label>
                                 <div class="input-group">
@@ -367,6 +368,7 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
             });
             qualParceriaInput.addEventListener('input', atualizarParceiro);
         </script>
+        <script src="/ValdirTur/assets/js/aviso-periodo.js"></script>
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

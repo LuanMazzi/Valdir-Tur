@@ -77,3 +77,92 @@ function validarAgendaFretamento($conexao, $idVeiculo, $saida, $retorno, $status
 
     return mensagemConflitoAgenda($conflito) . ' Escolha outro veículo ou outras datas.';
 }
+
+function periodoParaSql($saida, $retorno)
+{
+    $inicio = strtotime($saida);
+    $fim    = strtotime($retorno);
+
+    if (!$inicio || !$fim || $fim <= $inicio) {
+        return null;
+    }
+
+    return [date('Y-m-d H:i:s', $inicio), date('Y-m-d H:i:s', $fim)];
+}
+
+function formatarPeriodo($saida, $retorno)
+{
+    return date('d/m/Y', strtotime($saida)) . ' a ' . date('d/m/Y', strtotime($retorno));
+}
+
+function buscarPacotesNoPeriodo($conexao, $saida, $retorno)
+{
+    $periodo = periodoParaSql($saida, $retorno);
+    if (!$periodo) {
+        return [];
+    }
+
+    [$saidaSql, $retornoSql] = $periodo;
+
+    $sql = "SELECT nomePacote, dataHoraSaida, dataHoraRetorno
+            FROM tbpacote
+            WHERE status = 'Ativo'
+              AND dataHoraSaida < '$retornoSql'
+              AND dataHoraRetorno > '$saidaSql'
+            ORDER BY dataHoraSaida";
+
+    return mysqli_fetch_all(mysqli_query($conexao, $sql), MYSQLI_ASSOC);
+}
+
+function buscarFretamentosNoPeriodo($conexao, $saida, $retorno)
+{
+    $periodo = periodoParaSql($saida, $retorno);
+    if (!$periodo) {
+        return [];
+    }
+
+    [$saidaSql, $retornoSql] = $periodo;
+    $statusSql = "'" . implode("','", STATUS_QUE_BLOQUEIAM) . "'";
+
+    $sql = "SELECT fretamento.idFretamento, fretamento.destino, fretamento.dataHoraSaida, fretamento.dataHoraRetorno, veiculo.nomeIdentificacao
+            FROM tbFretamento fretamento
+            LEFT JOIN tbVeiculo veiculo ON veiculo.idVeiculo = fretamento.idVeiculo
+            WHERE fretamento.status IN ($statusSql)
+              AND fretamento.dataHoraSaida < '$retornoSql'
+              AND fretamento.dataHoraRetorno > '$saidaSql'
+            ORDER BY fretamento.dataHoraSaida";
+
+    return mysqli_fetch_all(mysqli_query($conexao, $sql), MYSQLI_ASSOC);
+}
+
+function mensagemPacotesNoPeriodo($pacotes)
+{
+    if (!$pacotes) {
+        return '';
+    }
+
+    $itens = array_map(function ($pacote) {
+        return $pacote['nomePacote'] . ' (' . formatarPeriodo($pacote['dataHoraSaida'], $pacote['dataHoraRetorno']) . ')';
+    }, $pacotes);
+
+    $inicio = count($pacotes) === 1 ? 'Atenção: existe um pacote nesse período: ' : 'Atenção: existem pacotes nesse período: ';
+
+    return $inicio . implode('; ', $itens) . '. Confira se vai ter ônibus disponível.';
+}
+
+function mensagemFretamentosNoPeriodo($fretamentos)
+{
+    if (!$fretamentos) {
+        return '';
+    }
+
+    $itens = array_map(function ($fretamento) {
+        return 'nº ' . $fretamento['idFretamento'] . ' para ' . trim(explode(',', $fretamento['destino'])[0])
+            . ' com o ' . $fretamento['nomeIdentificacao']
+            . ' (' . formatarPeriodo($fretamento['dataHoraSaida'], $fretamento['dataHoraRetorno']) . ')';
+    }, $fretamentos);
+
+    $inicio = count($fretamentos) === 1 ? 'Atenção: existe um fretamento nesse período: ' : 'Atenção: existem fretamentos nesse período: ';
+
+    return $inicio . implode('; ', $itens) . '. Confira se vai ter ônibus disponível para o pacote.';
+}

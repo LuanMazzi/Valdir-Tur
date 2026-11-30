@@ -201,6 +201,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                                 </div>
 
                                 <div id="avisoAgenda" class="d-none"></div>
+                                <div id="avisoPeriodo" class="d-none" data-procurar="pacotes"></div>
 
                                 <div class="row">
                                     <div class="col-md-6">
@@ -401,6 +402,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             verificarAgenda();
         </script>
         <script src="/ValdirTur/assets/js/openstreetmap.js"></script>
+        <script src="/ValdirTur/assets/js/aviso-periodo.js"></script>
         <script src="/ValdirTur/assets/js/protecao-form.js"></script>
     </main>
 </body>

@@ -28,7 +28,7 @@ if (isset($_POST["salvar"])) {
     $sobrenome       = mysqli_real_escape_string($conexao, $_POST['sobrenome'] ?? '');
     $dataNascimento  = mysqli_real_escape_string($conexao, $_POST['dataNascimento'] ?? '');
     $email           = mysqli_real_escape_string($conexao, $_POST['email'] ?? '');
-    $telefone        = mysqli_real_escape_string($conexao, $_POST['telefone'] ?? '');
+    $telefone        = mysqli_real_escape_string($conexao, formatarTelefone($_POST['telefone'] ?? ''));
     $CPF             = mysqli_real_escape_string($conexao, formatarCPF($_POST['CPF'] ?? ''));
     $RG              = mysqli_real_escape_string($conexao, formatarRG($_POST['RG'] ?? ''));
     $cidade          = mysqli_real_escape_string($conexao, $_POST['cidade'] ?? '');
@@ -147,8 +147,7 @@ $tipoSelecionado = $_POST['tipoCliente'] ?? 'PF';
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label class="form-label pt-2">Telefone</label>
-                                        <input class="form-control" type="text" name="telefone" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="11" inputmode="numeric"
-                                            placeholder="DDD + número (só números)" value="<?= valor('telefone') ?>">
+                                        <input class="form-control" type="text" name="telefone" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000" value="<?= valor('telefone') ?>">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label pt-2">E-Mail</label>

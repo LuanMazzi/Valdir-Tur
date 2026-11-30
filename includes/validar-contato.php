@@ -12,6 +12,8 @@ function validarRG($rg)
 
 function validarTelefone($telefone)
 {
+    $telefone = preg_replace('/[()\-\s]/', '', $telefone);
+
     if (!preg_match('/^[0-9]{10,11}$/', $telefone)) {
         return false;
     }
@@ -82,4 +84,17 @@ function formatarCEP($cep)
     }
 
     return substr($numeros, 0, 5) . '-' . substr($numeros, 5, 3);
+}
+
+function formatarTelefone($telefone)
+{
+    $numeros = preg_replace('/[()\-\s]/', '', $telefone);
+
+    if (!preg_match('/^[0-9]{10,11}$/', $numeros)) {
+        return trim($telefone);
+    }
+
+    $corte = strlen($numeros) - 4;
+
+    return '(' . substr($numeros, 0, 2) . ') ' . substr($numeros, 2, $corte - 2) . '-' . substr($numeros, $corte);
 }

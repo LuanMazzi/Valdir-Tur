@@ -19,6 +19,17 @@
     }
 
     var campos = {
+        telefone: {
+            valido: /^[0-9]{10,11}$/,
+            formatar: function (v) {
+                var d = coletar(v, function (c, n) { return /\d/.test(c) && n < 11; });
+                if (d.length === 0) return '';
+                if (d.length <= 2) return '(' + d;
+                var corte = d.length <= 10 ? 6 : 7;
+                var resto = d.length > corte ? '-' + d.substr(corte) : '';
+                return '(' + d.substr(0, 2) + ') ' + d.substr(2, corte - 2) + resto;
+            }
+        },
         CPF: {
             valido: /^[0-9]{11}$/,
             formatar: function (v) {
@@ -54,7 +65,7 @@
     Object.keys(campos).forEach(function (nome) {
         document.querySelectorAll('input[name="' + nome + '"]').forEach(function (input) {
             var campo = campos[nome];
-            var salvo = input.value.toUpperCase().replace(/[.\/\-\s]/g, '');
+            var salvo = input.value.toUpperCase().replace(/[().\/\-\s]/g, '');
             if (campo.valido.test(salvo)) {
                 input.value = campo.formatar(salvo);
             }

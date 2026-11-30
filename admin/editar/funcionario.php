@@ -23,7 +23,7 @@ if (isset($_POST['salvar'])) {
     $CPF            = mysqli_real_escape_string($conexao, formatarCPF($_POST['CPF'] ?? ''));
     $RG             = mysqli_real_escape_string($conexao, formatarRG($_POST['RG'] ?? ''));
     $dataNascimento = mysqli_real_escape_string($conexao, $_POST['dataNascimento'] ?? '');
-    $telefone       = mysqli_real_escape_string($conexao, $_POST['telefone'] ?? '');
+    $telefone       = mysqli_real_escape_string($conexao, formatarTelefone($_POST['telefone'] ?? ''));
     $email          = mysqli_real_escape_string($conexao, $_POST['email'] ?? '');
     $funcao         = mysqli_real_escape_string($conexao, $_POST['funcao'] ?? '');
     $cidade         = mysqli_real_escape_string($conexao, $_POST['cidade'] ?? '');
@@ -176,7 +176,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label class="form-label pt-2">Telefone</label>
-                                        <input class="form-control" type="text" name="telefone" oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="11" inputmode="numeric"
+                                        <input class="form-control" type="text" name="telefone" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000"
                                             value="<?= htmlspecialchars($funcionario['telefone']) ?>" required>
                                     </div>
                                     <div class="col-md-6">

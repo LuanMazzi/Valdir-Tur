@@ -100,36 +100,38 @@ $resultado = mysqli_query($conexao, $sql);
                     <div class="col-md-12">
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">N°</th>
-                                            <th scope="col">Tipo</th>
-                                            <th scope="col">Nome</th>
-                                            <th scope="col">Email</th>
-                                            <th scope="col">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
                                             <tr>
-                                                <td><?= $linha['idCliente'] ?></td>
-                                                <td><?= $linha['tipoCliente'] === 'PJ' ? 'Pessoa Jurídica' : 'Pessoa Física' ?></td>
-                                                <td><?= htmlspecialchars($linha['nome']) ?></td>
-                                                <td><?= htmlspecialchars($linha['email']) ?></td>
-                                                <td>
-                                                    <a href="../editar/cliente.php?id=<?= $linha['idCliente'] ?>" class="text-decoration-none">
-                                                        <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
-                                                    </a>
-                                                    <a href="clientes.php?excluir=<?= $linha['idCliente'] ?>" class="text-decoration-none"
-                                                        onclick="return confirm('Tem certeza que deseja excluir este cliente?')">
-                                                        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-                                                    </a>
-                                                </td>
+                                                <th scope="col">N°</th>
+                                                <th scope="col">Tipo</th>
+                                                <th scope="col">Nome</th>
+                                                <th scope="col">Email</th>
+                                                <th scope="col">Ações</th>
                                             </tr>
-                                        <?php endwhile; ?>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                                <tr>
+                                                    <td><?= $linha['idCliente'] ?></td>
+                                                    <td><?= $linha['tipoCliente'] === 'PJ' ? 'Pessoa Jurídica' : 'Pessoa Física' ?></td>
+                                                    <td><?= htmlspecialchars($linha['nome']) ?></td>
+                                                    <td><?= htmlspecialchars($linha['email']) ?></td>
+                                                    <td class="text-nowrap">
+                                                        <a href="../editar/cliente.php?id=<?= $linha['idCliente'] ?>" class="text-decoration-none">
+                                                            <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
+                                                        </a>
+                                                        <a href="clientes.php?excluir=<?= $linha['idCliente'] ?>" class="text-decoration-none"
+                                                            onclick="return confirm('Tem certeza que deseja excluir este cliente?')">
+                                                            <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <?php endwhile; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>

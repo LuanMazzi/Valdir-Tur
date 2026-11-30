@@ -108,58 +108,60 @@ $resultado = mysqli_query($conexao, $sql);
                     <div class="col-md-12">
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">N°</th>
-                                            <th scope="col">Cliente</th>
-                                            <th scope="col">Funcionário</th>
-                                            <th scope="col">Pacote / Fretamento</th>
-                                            <th scope="col">Data da Venda</th>
-                                            <th scope="col">Valor Recebido</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php while ($venda = mysqli_fetch_assoc($resultado)): ?>
-                                            <?php
-                                            $nomeCliente = $venda['clienteTipo'] === 'PJ'
-                                                ? $venda['clienteRazaoSocial']
-                                                : trim($venda['clienteNome'] . ' ' . $venda['clienteSobrenome']);
-                                            ?>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
                                             <tr>
-                                                <td><?= $venda['idVenda'] ?></td>
-                                                <td><?= htmlspecialchars($nomeCliente) ?></td>
-                                                <td><?= htmlspecialchars(trim($venda['funcionarioNome'] . ' ' . $venda['funcionarioSobrenome'])) ?></td>
-                                                <td>
-                                                    <?php if ($venda['idFretamento'] !== null): ?>
-                                                        <span class="badge text-bg-secondary">Fretamento nº <?= $venda['idFretamento'] ?></span><br>
-                                                        <?= htmlspecialchars(trim(explode(',', (string) $venda['fretamentoDestino'])[0])) ?>
-                                                        <?= $venda['fretamentoSaida'] ? ' · ' . date('d/m/Y', strtotime($venda['fretamentoSaida'])) : '' ?>
-                                                    <?php elseif ($venda['idPacote'] !== null): ?>
-                                                        <span class="badge text-bg-primary">Pacote nº <?= $venda['idPacote'] ?></span><br>
-                                                        <?= htmlspecialchars((string) $venda['pacoteNome']) ?>
-                                                    <?php else: ?>
-                                                        -
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td><?= $venda['dataVenda'] ? date('d/m/Y', strtotime($venda['dataVenda'])) : '' ?></td>
-                                                <td>R$ <?= number_format((float) $venda['valorRecebido'], 2, ',', '.') ?></td>
-                                                <td><?= htmlspecialchars($venda['status']) ?></td>
-                                                <td>
-                                                    <a href="../editar/venda.php?id=<?= $venda['idVenda'] ?>" class="text-decoration-none">
-                                                        <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
-                                                    </a>
-                                                    <a href="vendas.php?excluir=<?= $venda['idVenda'] ?>" class="text-decoration-none"
-                                                        onclick="return confirm('Tem certeza que deseja excluir esta venda?')">
-                                                        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-                                                    </a>
-                                                </td>
+                                                <th scope="col">N°</th>
+                                                <th scope="col">Cliente</th>
+                                                <th scope="col">Funcionário</th>
+                                                <th scope="col">Pacote / Fretamento</th>
+                                                <th scope="col">Data da Venda</th>
+                                                <th scope="col">Valor Recebido</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col">Ações</th>
                                             </tr>
-                                        <?php endwhile; ?>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            <?php while ($venda = mysqli_fetch_assoc($resultado)): ?>
+                                                <?php
+                                                $nomeCliente = $venda['clienteTipo'] === 'PJ'
+                                                    ? $venda['clienteRazaoSocial']
+                                                    : trim($venda['clienteNome'] . ' ' . $venda['clienteSobrenome']);
+                                                ?>
+                                                <tr>
+                                                    <td><?= $venda['idVenda'] ?></td>
+                                                    <td><?= htmlspecialchars($nomeCliente) ?></td>
+                                                    <td><?= htmlspecialchars(trim($venda['funcionarioNome'] . ' ' . $venda['funcionarioSobrenome'])) ?></td>
+                                                    <td>
+                                                        <?php if ($venda['idFretamento'] !== null): ?>
+                                                            <span class="badge text-bg-secondary">Fretamento nº <?= $venda['idFretamento'] ?></span><br>
+                                                            <?= htmlspecialchars(trim(explode(',', (string) $venda['fretamentoDestino'])[0])) ?>
+                                                            <?= $venda['fretamentoSaida'] ? ' · ' . date('d/m/Y', strtotime($venda['fretamentoSaida'])) : '' ?>
+                                                        <?php elseif ($venda['idPacote'] !== null): ?>
+                                                            <span class="badge text-bg-primary">Pacote nº <?= $venda['idPacote'] ?></span><br>
+                                                            <?= htmlspecialchars((string) $venda['pacoteNome']) ?>
+                                                        <?php else: ?>
+                                                            -
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td><?= $venda['dataVenda'] ? date('d/m/Y', strtotime($venda['dataVenda'])) : '' ?></td>
+                                                    <td class="text-nowrap">R$ <?= number_format((float) $venda['valorRecebido'], 2, ',', '.') ?></td>
+                                                    <td><?= htmlspecialchars($venda['status']) ?></td>
+                                                    <td class="text-nowrap">
+                                                        <a href="../editar/venda.php?id=<?= $venda['idVenda'] ?>" class="text-decoration-none">
+                                                            <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
+                                                        </a>
+                                                        <a href="vendas.php?excluir=<?= $venda['idVenda'] ?>" class="text-decoration-none"
+                                                            onclick="return confirm('Tem certeza que deseja excluir esta venda?')">
+                                                            <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <?php endwhile; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>

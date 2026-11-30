@@ -79,40 +79,42 @@ $resultado = mysqli_query($conexao, $sql);
                     <div class="col-md-12">
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">N°</th>
-                                            <th scope="col">Nome</th>
-                                            <th scope="col">Tipo</th>
-                                            <th scope="col">Placa</th>
-                                            <th scope="col">Ano</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
                                             <tr>
-                                                <td><?= $linha['idVeiculo'] ?></td>
-                                                <td><?= htmlspecialchars($linha['nomeIdentificacao']) ?></td>
-                                                <td><?= htmlspecialchars($linha['tipoVeiculo']) ?></td>
-                                                <td><?= htmlspecialchars($linha['placa']) ?></td>
-                                                <td><?= $linha['ano'] ?></td>
-                                                <td><?= htmlspecialchars($linha['status']) ?></td>
-                                                <td>
-                                                    <a href="../editar/veiculo.php?id=<?= $linha['idVeiculo'] ?>" class="text-decoration-none">
-                                                        <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
-                                                    </a>
-                                                    <a href="veiculos.php?excluir=<?= $linha['idVeiculo'] ?>" class="text-decoration-none"
-                                                        onclick="return confirm('Tem certeza que deseja excluir este veículo?')">
-                                                        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-                                                    </a>
-                                                </td>
+                                                <th scope="col">N°</th>
+                                                <th scope="col">Nome</th>
+                                                <th scope="col">Tipo</th>
+                                                <th scope="col">Placa</th>
+                                                <th scope="col">Ano</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col">Ações</th>
                                             </tr>
-                                        <?php endwhile; ?>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                                <tr>
+                                                    <td><?= $linha['idVeiculo'] ?></td>
+                                                    <td><?= htmlspecialchars($linha['nomeIdentificacao']) ?></td>
+                                                    <td><?= htmlspecialchars($linha['tipoVeiculo']) ?></td>
+                                                    <td><?= htmlspecialchars($linha['placa']) ?></td>
+                                                    <td><?= $linha['ano'] ?></td>
+                                                    <td><?= htmlspecialchars($linha['status']) ?></td>
+                                                    <td class="text-nowrap">
+                                                        <a href="../editar/veiculo.php?id=<?= $linha['idVeiculo'] ?>" class="text-decoration-none">
+                                                            <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
+                                                        </a>
+                                                        <a href="veiculos.php?excluir=<?= $linha['idVeiculo'] ?>" class="text-decoration-none"
+                                                            onclick="return confirm('Tem certeza que deseja excluir este veículo?')">
+                                                            <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <?php endwhile; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>

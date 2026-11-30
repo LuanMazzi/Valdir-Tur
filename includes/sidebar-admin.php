@@ -36,11 +36,11 @@ $nome = $_SESSION['admin']['nome'] ?? 'admin';
     </ul>
     <hr>
     <div class="dropdown">
-        <a href="#" class="d-flex align-items-center link-body-emphasis text-decoration-none dropdown-toggle"
+        <a href="#" class="d-flex align-items-center link-body-emphasis text-decoration-none dropdown-toggle text-wrap"
             data-bs-toggle="dropdown" aria-expanded="false">
             <img src="/ValdirTur/assets/logos/logo-vt.svg" alt="Logo da Valdir Tur" width="auto" height="32"
-                class="me-2">
-            <strong><?= htmlspecialchars($nome) ?></strong>
+                class="me-2 flex-shrink-0">
+            <strong class="text-break"><?= htmlspecialchars($nome) ?></strong>
         </a>
         <ul class="dropdown-menu text-small shadow">
             <li><a class="dropdown-item" href="/ValdirTur/logout.php">Sair</a></li>

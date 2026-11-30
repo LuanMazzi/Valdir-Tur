@@ -79,44 +79,46 @@ $resultado = mysqli_query($conexao, $sql);
                     <div class="col-md-12">
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">N°</th>
-                                            <th scope="col">Nome do Pacote</th>
-                                            <th scope="col">Destino</th>
-                                            <th scope="col">Saída</th>
-                                            <th scope="col">Preço</th>
-                                            <th scope="col">Vagas</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Parceria</th>
-                                            <th scope="col">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
                                             <tr>
-                                                <td><?= $linha['idPacote'] ?></td>
-                                                <td><?= htmlspecialchars($linha['nomePacote']) ?></td>
-                                                <td><?= htmlspecialchars($linha['destino']) ?></td>
-                                                <td><?= date('d/m/Y', strtotime($linha['dataSaida'])) ?></td>
-                                                <td>R$ <?= number_format((float) $linha['preco'], 2, ',', '.') ?></td>
-                                                <td><?= $linha['vagasDisponiveis'] ?></td>
-                                                <td><?= htmlspecialchars($linha['status']) ?></td>
-                                                <td><?= htmlspecialchars($linha['pacoteParceiro']) ?></td>
-                                                <td>
-                                                    <a href="../editar/pacote.php?id=<?= $linha['idPacote'] ?>" class="text-decoration-none">
-                                                        <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
-                                                    </a>
-                                                    <a href="pacotes.php?excluir=<?= $linha['idPacote'] ?>" class="text-decoration-none"
-                                                        onclick="return confirm('Tem certeza que deseja excluir este pacote?')">
-                                                        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-                                                    </a>
-                                                </td>
+                                                <th scope="col">N°</th>
+                                                <th scope="col">Nome do Pacote</th>
+                                                <th scope="col">Destino</th>
+                                                <th scope="col">Saída</th>
+                                                <th scope="col">Preço</th>
+                                                <th scope="col">Vagas</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col">Parceria</th>
+                                                <th scope="col">Ações</th>
                                             </tr>
-                                        <?php endwhile; ?>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            <?php while ($linha = mysqli_fetch_array($resultado)): ?>
+                                                <tr>
+                                                    <td><?= $linha['idPacote'] ?></td>
+                                                    <td><?= htmlspecialchars($linha['nomePacote']) ?></td>
+                                                    <td><?= htmlspecialchars($linha['destino']) ?></td>
+                                                    <td><?= date('d/m/Y', strtotime($linha['dataSaida'])) ?></td>
+                                                    <td class="text-nowrap">R$ <?= number_format((float) $linha['preco'], 2, ',', '.') ?></td>
+                                                    <td><?= $linha['vagasDisponiveis'] ?></td>
+                                                    <td><?= htmlspecialchars($linha['status']) ?></td>
+                                                    <td><?= htmlspecialchars($linha['pacoteParceiro']) ?></td>
+                                                    <td class="text-nowrap">
+                                                        <a href="../editar/pacote.php?id=<?= $linha['idPacote'] ?>" class="text-decoration-none">
+                                                            <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
+                                                        </a>
+                                                        <a href="pacotes.php?excluir=<?= $linha['idPacote'] ?>" class="text-decoration-none"
+                                                            onclick="return confirm('Tem certeza que deseja excluir este pacote?')">
+                                                            <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <?php endwhile; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>

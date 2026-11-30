@@ -82,49 +82,51 @@ $resultado = mysqli_query($conexao, $sql);
                     <div class="col-md-12">
                         <div class="card-principal">
                             <div class="card-principal-conteudo">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">N°</th>
-                                            <th scope="col">Cliente</th>
-                                            <th scope="col">Veículo</th>
-                                            <th scope="col">Destino</th>
-                                            <th scope="col">Saída</th>
-                                            <th scope="col">Valor</th>
-                                            <th scope="col">Sinal</th>
-                                            <th scope="col">Status</th>
-                                            <th scope="col">Ações</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php while ($fretamento = mysqli_fetch_assoc($resultado)): ?>
-                                            <?php
-                                            $nomeCliente = $fretamento['clienteTipo'] === 'PJ'
-                                                ? $fretamento['clienteRazaoSocial']
-                                                : trim($fretamento['clienteNome'] . ' ' . $fretamento['clienteSobrenome']);
-                                            ?>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
                                             <tr>
-                                                <td><?= $fretamento['idFretamento'] ?></td>
-                                                <td><?= htmlspecialchars($nomeCliente) ?></td>
-                                                <td><?= htmlspecialchars($fretamento['veiculoNome']) ?></td>
-                                                <td><?= htmlspecialchars($fretamento['destino']) ?></td>
-                                                <td><?= date('d/m/Y', strtotime($fretamento['dataSaida'])) . ($fretamento['horaSaida'] ? ' ' . substr($fretamento['horaSaida'], 0, 5) : '') ?></td>
-                                                <td>R$ <?= number_format($fretamento['preco'], 2, ',', '.') ?></td>
-                                                <td>R$ <?= number_format($fretamento['valorSinal'], 2, ',', '.') ?></td>
-                                                <td><?= htmlspecialchars($fretamento['status']) ?></td>
-                                                <td>
-                                                    <a href="../editar/fretamento.php?id=<?= $fretamento['idFretamento'] ?>" class="text-decoration-none">
-                                                        <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
-                                                    </a>
-                                                    <a href="fretamentos.php?excluir=<?= $fretamento['idFretamento'] ?>" class="text-decoration-none"
-                                                        onclick="return confirm('Tem certeza que deseja excluir este fretamento?')">
-                                                        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-                                                    </a>
-                                                </td>
+                                                <th scope="col">N°</th>
+                                                <th scope="col">Cliente</th>
+                                                <th scope="col">Veículo</th>
+                                                <th scope="col">Destino</th>
+                                                <th scope="col">Saída</th>
+                                                <th scope="col">Valor</th>
+                                                <th scope="col">Sinal</th>
+                                                <th scope="col">Status</th>
+                                                <th scope="col">Ações</th>
                                             </tr>
-                                        <?php endwhile; ?>
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            <?php while ($fretamento = mysqli_fetch_assoc($resultado)): ?>
+                                                <?php
+                                                $nomeCliente = $fretamento['clienteTipo'] === 'PJ'
+                                                    ? $fretamento['clienteRazaoSocial']
+                                                    : trim($fretamento['clienteNome'] . ' ' . $fretamento['clienteSobrenome']);
+                                                ?>
+                                                <tr>
+                                                    <td><?= $fretamento['idFretamento'] ?></td>
+                                                    <td><?= htmlspecialchars($nomeCliente) ?></td>
+                                                    <td><?= htmlspecialchars($fretamento['veiculoNome']) ?></td>
+                                                    <td><?= htmlspecialchars($fretamento['destino']) ?></td>
+                                                    <td><?= date('d/m/Y', strtotime($fretamento['dataSaida'])) . ($fretamento['horaSaida'] ? ' ' . substr($fretamento['horaSaida'], 0, 5) : '') ?></td>
+                                                    <td class="text-nowrap">R$ <?= number_format($fretamento['preco'], 2, ',', '.') ?></td>
+                                                    <td class="text-nowrap">R$ <?= number_format($fretamento['valorSinal'], 2, ',', '.') ?></td>
+                                                    <td><?= htmlspecialchars($fretamento['status']) ?></td>
+                                                    <td class="text-nowrap">
+                                                        <a href="../editar/fretamento.php?id=<?= $fretamento['idFretamento'] ?>" class="text-decoration-none">
+                                                            <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>
+                                                        </a>
+                                                        <a href="fretamentos.php?excluir=<?= $fretamento['idFretamento'] ?>" class="text-decoration-none"
+                                                            onclick="return confirm('Tem certeza que deseja excluir este fretamento?')">
+                                                            <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <?php endwhile; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>

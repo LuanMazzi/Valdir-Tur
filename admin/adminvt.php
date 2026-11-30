@@ -37,7 +37,7 @@ $nome = $_SESSION['admin']['nome'] ?? 'admin';
 
     <main class="w-100 p-4" style="overflow-y: auto;">
         <div class="container-fluid">
-            <h2 class="fw-bold">Bem-vindo, <?= htmlspecialchars($nome) ?>!</h2>
+            <h2 class="fw-bold text-break">Bem-vindo, <?= htmlspecialchars($nome) ?>!</h2>
             <h3 class="text-secondary fw-normal fs-5" id="data-atual">Carregando data...</h3>
 
             <div class="row g-4 mt-2">

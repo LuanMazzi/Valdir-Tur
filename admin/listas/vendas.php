@@ -43,7 +43,7 @@ $sql = "SELECT
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial,
             funcionario.nome AS funcionarioNome, funcionario.sobrenome AS funcionarioSobrenome,
             pacote.nomePacote AS pacoteNome,
-            fretamento.destino AS fretamentoDestino, fretamento.dataHoraSaida AS fretamentoSaida
+            fretamento.destino AS fretamentoDestino, fretamento.dataSaida AS fretamentoSaida
         FROM tbvenda venda
         LEFT JOIN tbCliente cliente ON venda.idCliente = cliente.idCliente
         LEFT JOIN tbFuncionario funcionario ON venda.idFuncionario = funcionario.idFuncionario

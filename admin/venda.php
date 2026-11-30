@@ -49,7 +49,7 @@ if (isset($_POST['salvar'])) {
 $resultadoClientes = mysqli_query($conexao, "SELECT * FROM tbCliente WHERE status = 'Ativo' ORDER BY nome, razaoSocial");
 $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHERE status = 'Ativo' ORDER BY nome");
 $resultadoPacotes = mysqli_query($conexao, "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY nomePacote");
-$resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE status = 'Aprovado' ORDER BY dataHoraSaida DESC");
+$resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE status = 'Aprovado' ORDER BY dataSaida DESC");
 ?>
 
 <!DOCTYPE html>
@@ -131,7 +131,7 @@ $resultadoFretamentos = mysqli_query($conexao, "SELECT * FROM tbFretamento WHERE
                                         <option value="" selected>Selecione um fretamento aprovado</option>
                                         <?php while ($fretamento = mysqli_fetch_assoc($resultadoFretamentos)): ?>
                                             <option value="<?= $fretamento['idFretamento'] ?>" data-preco="<?= htmlspecialchars($fretamento['preco']) ?>">
-                                                <?= htmlspecialchars($fretamento['destino']) ?> - <?= date('d/m/Y', strtotime($fretamento['dataHoraSaida'])) ?>
+                                                <?= htmlspecialchars($fretamento['destino']) ?> - <?= date('d/m/Y', strtotime($fretamento['dataSaida'])) ?>
                                             </option>
                                         <?php endwhile; ?>
                                     </select>

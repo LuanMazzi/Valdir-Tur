@@ -12,8 +12,8 @@ ORDER BY venda.dataVenda DESC;
 SELECT fretamento.*, cliente.tipoCliente, cliente.nome, cliente.sobrenome, cliente.razaoSocial
 FROM tbFretamento fretamento
 LEFT JOIN tbCliente cliente ON fretamento.idCliente = cliente.idCliente
-WHERE DATE(fretamento.dataHoraSaida) BETWEEN @dataInicio AND @dataFim
-ORDER BY fretamento.dataHoraSaida DESC;
+WHERE fretamento.dataSaida BETWEEN @dataInicio AND @dataFim
+ORDER BY fretamento.dataSaida DESC, fretamento.horaSaida DESC;
 
 SELECT COUNT(*) AS total, COALESCE(SUM(valorRecebido), 0) AS soma
 FROM tbVenda
@@ -21,4 +21,4 @@ WHERE dataVenda BETWEEN @dataInicio AND @dataFim;
 
 SELECT COUNT(*) AS total, COALESCE(SUM(preco), 0) AS soma
 FROM tbFretamento
-WHERE DATE(dataHoraSaida) BETWEEN @dataInicio AND @dataFim;
+WHERE dataSaida BETWEEN @dataInicio AND @dataFim;

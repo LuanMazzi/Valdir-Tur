@@ -4,7 +4,7 @@ session_start();
 require_once(__DIR__ . '/config/config.php');
 require_once(__DIR__ . '/config/conexao.php');
 
-$sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataHoraSaida ASC";
+$sql = "SELECT * FROM tbpacote WHERE status = 'Ativo' ORDER BY dataSaida ASC";
 $resultado = mysqli_query($conexao, $sql);
 ?>
 

@@ -4,34 +4,51 @@
 // Só esses status ocupam o ônibus. Orçamento, rascunho e cancelado não reservam nada.
 const STATUS_QUE_BLOQUEIAM = ['Aprovado', 'Em andamento', 'Concluído'];
 
+const INICIO_FRETAMENTO_SQL = "TIMESTAMP(fretamento.dataSaida, COALESCE(fretamento.horaSaida, '00:00:00'))";
+const FIM_FRETAMENTO_SQL    = "TIMESTAMP(fretamento.dataRetorno, COALESCE(fretamento.horaRetorno, '23:59:59'))";
+
+function inicioDoPeriodo($data, $hora = '')
+{
+    return $data ? $data . ' ' . ($hora ?: '00:00:00') : '';
+}
+
+function fimDoPeriodo($data, $hora = '')
+{
+    return $data ? $data . ' ' . ($hora ?: '23:59:59') : '';
+}
+
+function formatarDataHora($data, $hora = '')
+{
+    return date('d/m/Y', strtotime($data)) . ($hora ? ' ' . substr($hora, 0, 5) : '');
+}
+
 // Procura se o veículo já tem outro fretamento nesse período.
 // Se tiver, devolve esse fretamento. Se estiver livre, devolve null.
 // $ignorarId serve na edição, pra não dar conflito com o próprio fretamento.
 function buscarConflitoAgenda($conexao, $idVeiculo, $saida, $retorno, $ignorarId = 0)
 {
-    $inicio = strtotime($saida);
-    $fim    = strtotime($retorno);
+    $periodo = periodoParaSql($saida, $retorno);
 
-    if (!$inicio || !$fim || $fim <= $inicio || !(int) $idVeiculo) {
+    if (!$periodo || !(int) $idVeiculo) {
         return null;
     }
 
-    $idVeiculo  = (int) $idVeiculo;
-    $ignorarId  = (int) $ignorarId;
-    $saidaSql   = date('Y-m-d H:i:s', $inicio);
-    $retornoSql = date('Y-m-d H:i:s', $fim);
-    $statusSql  = "'" . implode("','", STATUS_QUE_BLOQUEIAM) . "'";
+    [$saidaSql, $retornoSql] = $periodo;
+    $idVeiculo = (int) $idVeiculo;
+    $ignorarId = (int) $ignorarId;
+    $statusSql = "'" . implode("','", STATUS_QUE_BLOQUEIAM) . "'";
 
     // Dá conflito quando o outro fretamento começa antes do nosso terminar
     // e termina depois do nosso começar (ou seja, as datas se cruzam)
-    $sql = "SELECT fretamento.idFretamento, fretamento.destino, fretamento.dataHoraSaida, fretamento.dataHoraRetorno, veiculo.nomeIdentificacao
+    $sql = "SELECT fretamento.idFretamento, fretamento.destino, fretamento.dataSaida, fretamento.horaSaida,
+                   fretamento.dataRetorno, fretamento.horaRetorno, veiculo.nomeIdentificacao
             FROM tbFretamento fretamento
             JOIN tbVeiculo veiculo ON veiculo.idVeiculo = fretamento.idVeiculo
             WHERE fretamento.idVeiculo = $idVeiculo
               AND fretamento.idFretamento <> $ignorarId
               AND fretamento.status IN ($statusSql)
-              AND fretamento.dataHoraSaida < '$retornoSql'
-              AND fretamento.dataHoraRetorno > '$saidaSql'
+              AND " . INICIO_FRETAMENTO_SQL . " < '$retornoSql'
+              AND " . FIM_FRETAMENTO_SQL . " > '$saidaSql'
             LIMIT 1";
 
     return mysqli_fetch_assoc(mysqli_query($conexao, $sql)) ?: null;
@@ -42,8 +59,8 @@ function mensagemConflitoAgenda($conflito)
     return sprintf(
         'O veículo %s já está reservado de %s até %s (fretamento nº %d, destino %s).',
         $conflito['nomeIdentificacao'],
-        date('d/m/Y H:i', strtotime($conflito['dataHoraSaida'])),
-        date('d/m/Y H:i', strtotime($conflito['dataHoraRetorno'])),
+        formatarDataHora($conflito['dataSaida'], $conflito['horaSaida']),
+        formatarDataHora($conflito['dataRetorno'], $conflito['horaRetorno']),
         $conflito['idFretamento'],
         $conflito['destino']
     );
@@ -104,12 +121,12 @@ function buscarPacotesNoPeriodo($conexao, $saida, $retorno)
 
     [$saidaSql, $retornoSql] = $periodo;
 
-    $sql = "SELECT nomePacote, dataHoraSaida, dataHoraRetorno
+    $sql = "SELECT nomePacote, dataSaida, dataRetorno
             FROM tbpacote
             WHERE status = 'Ativo'
-              AND dataHoraSaida < '$retornoSql'
-              AND dataHoraRetorno > '$saidaSql'
-            ORDER BY dataHoraSaida";
+              AND TIMESTAMP(dataSaida, '00:00:00') < '$retornoSql'
+              AND TIMESTAMP(dataRetorno, '23:59:59') > '$saidaSql'
+            ORDER BY dataSaida";
 
     return mysqli_fetch_all(mysqli_query($conexao, $sql), MYSQLI_ASSOC);
 }
@@ -124,13 +141,13 @@ function buscarFretamentosNoPeriodo($conexao, $saida, $retorno)
     [$saidaSql, $retornoSql] = $periodo;
     $statusSql = "'" . implode("','", STATUS_QUE_BLOQUEIAM) . "'";
 
-    $sql = "SELECT fretamento.idFretamento, fretamento.destino, fretamento.dataHoraSaida, fretamento.dataHoraRetorno, veiculo.nomeIdentificacao
+    $sql = "SELECT fretamento.idFretamento, fretamento.destino, fretamento.dataSaida, fretamento.dataRetorno, veiculo.nomeIdentificacao
             FROM tbFretamento fretamento
             LEFT JOIN tbVeiculo veiculo ON veiculo.idVeiculo = fretamento.idVeiculo
             WHERE fretamento.status IN ($statusSql)
-              AND fretamento.dataHoraSaida < '$retornoSql'
-              AND fretamento.dataHoraRetorno > '$saidaSql'
-            ORDER BY fretamento.dataHoraSaida";
+              AND " . INICIO_FRETAMENTO_SQL . " < '$retornoSql'
+              AND " . FIM_FRETAMENTO_SQL . " > '$saidaSql'
+            ORDER BY fretamento.dataSaida, fretamento.horaSaida";
 
     return mysqli_fetch_all(mysqli_query($conexao, $sql), MYSQLI_ASSOC);
 }
@@ -142,7 +159,7 @@ function mensagemPacotesNoPeriodo($pacotes)
     }
 
     $itens = array_map(function ($pacote) {
-        return $pacote['nomePacote'] . ' (' . formatarPeriodo($pacote['dataHoraSaida'], $pacote['dataHoraRetorno']) . ')';
+        return $pacote['nomePacote'] . ' (' . formatarPeriodo($pacote['dataSaida'], $pacote['dataRetorno']) . ')';
     }, $pacotes);
 
     $inicio = count($pacotes) === 1 ? 'Atenção: existe um pacote nesse período: ' : 'Atenção: existem pacotes nesse período: ';
@@ -159,7 +176,7 @@ function mensagemFretamentosNoPeriodo($fretamentos)
     $itens = array_map(function ($fretamento) {
         return 'nº ' . $fretamento['idFretamento'] . ' para ' . trim(explode(',', $fretamento['destino'])[0])
             . ' com o ' . $fretamento['nomeIdentificacao']
-            . ' (' . formatarPeriodo($fretamento['dataHoraSaida'], $fretamento['dataHoraRetorno']) . ')';
+            . ' (' . formatarPeriodo($fretamento['dataSaida'], $fretamento['dataRetorno']) . ')';
     }, $fretamentos);
 
     $inicio = count($fretamentos) === 1 ? 'Atenção: existe um fretamento nesse período: ' : 'Atenção: existem fretamentos nesse período: ';

@@ -54,14 +54,14 @@ $sqlFretamentos = "SELECT
             cliente.tipoCliente AS clienteTipo, cliente.nome AS clienteNome, cliente.sobrenome AS clienteSobrenome, cliente.razaoSocial AS clienteRazaoSocial
         FROM tbFretamento fretamento
         LEFT JOIN tbCliente cliente ON fretamento.idCliente = cliente.idCliente
-        WHERE DATE(fretamento.dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio'
+        WHERE fretamento.dataSaida BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio'
         $filtroFretamento
-        ORDER BY fretamento.dataHoraSaida DESC";
+        ORDER BY fretamento.dataSaida DESC, fretamento.horaSaida DESC";
 $resultadoFretamentos = mysqli_query($conexao, $sqlFretamentos);
 
 $resumoVendas = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(valorRecebido), 0) AS soma FROM tbvenda venda WHERE dataVenda BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroVenda"));
 
-$resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(preco), 0) AS soma FROM tbFretamento fretamento WHERE DATE(dataHoraSaida) BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroFretamento"));
+$resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) AS total, COALESCE(SUM(preco), 0) AS soma FROM tbFretamento fretamento WHERE dataSaida BETWEEN '$dataInicioRelatorio' AND '$dataFimRelatorio' $filtroFretamento"));
 ?>
 
 <!DOCTYPE html>
@@ -208,7 +208,7 @@ $resumoFretamentos = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT COUNT(*) 
                                                 <td><?= $fretamento['idFretamento'] ?></td>
                                                 <td><?= htmlspecialchars($nomeCliente) ?></td>
                                                 <td><?= htmlspecialchars($fretamento['destino']) ?></td>
-                                                <td><?= $fretamento['dataHoraSaida'] ? date('d/m/Y H:i', strtotime($fretamento['dataHoraSaida'])) : '' ?></td>
+                                                <td><?= date('d/m/Y', strtotime($fretamento['dataSaida'])) . ($fretamento['horaSaida'] ? ' ' . substr($fretamento['horaSaida'], 0, 5) : '') ?></td>
                                                 <td>R$ <?= number_format((float) $fretamento['preco'], 2, ',', '.') ?></td>
                                                 <td><?= htmlspecialchars($fretamento['status']) ?></td>
                                             </tr>

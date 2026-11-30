@@ -15,12 +15,14 @@ $sucesso = isset($_GET['sucesso']);
 $id = $_POST['id'] ?? $_GET['id'] ?? '';
 
 if (isset($_POST['salvar'])) {
-    $dadosAtuais = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataHoraSaida, midia FROM tbpacote WHERE idPacote = " . (int) $id));
-    $saidaSalva = $dadosAtuais['dataHoraSaida'] ?? '';
-    $novaSaida  = $_POST['dataHoraSaida'] ?? '';
+    $dadosAtuais = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataSaida, midia FROM tbpacote WHERE idPacote = " . (int) $id));
+    $saidaSalva = $dadosAtuais['dataSaida'] ?? '';
+    $novaSaida  = $_POST['dataSaida'] ?? '';
 
-    if (strtotime($novaSaida) !== strtotime($saidaSalva) && dataNoPassado($novaSaida)) {
+    if ($novaSaida !== $saidaSalva && dataNoPassado($novaSaida)) {
         $erro = "A data de saída não pode estar no passado.";
+    } elseif (($_POST['dataRetorno'] ?? '') < $novaSaida) {
+        $erro = "A data de retorno não pode ser antes da data de saída.";
     }
 }
 
@@ -29,10 +31,10 @@ if (isset($_POST['salvar']) && $erro === "") {
     $nomePacote       = mysqli_real_escape_string($conexao, $_POST['nomePacote'] ?? '');
     $destino          = mysqli_real_escape_string($conexao, $_POST['destino'] ?? '');
     $locaisEmbarque   = mysqli_real_escape_string($conexao, $_POST['locaisEmbarque'] ?? '');
-    $dataSaida        = mysqli_real_escape_string($conexao, $_POST['dataHoraSaida'] ?? '');
-    $dataRetorno      = mysqli_real_escape_string($conexao, $_POST['dataHoraRetorno'] ?? '');
+    $dataSaida        = mysqli_real_escape_string($conexao, $_POST['dataSaida'] ?? '');
+    $dataRetorno      = mysqli_real_escape_string($conexao, $_POST['dataRetorno'] ?? '');
     $preco            = mysqli_real_escape_string($conexao, $_POST['preco'] ?? '');
-    $duracao          = mysqli_real_escape_string($conexao, ($_POST['duracao_viagem'] ?? '') !== '' ? $_POST['duracao_viagem'] : '00:00:00');
+    $duracao          = duracaoDaViagem($dataSaida, $dataRetorno);
     $descricaoCurta   = mysqli_real_escape_string($conexao, $_POST['descricaoCurta'] ?? '');
     $descricaoLonga   = mysqli_real_escape_string($conexao, $_POST['descricaoLonga'] ?? '');
     $vagasDisponiveis = mysqli_real_escape_string($conexao, $_POST['vagasDisponiveis'] ?? '');
@@ -84,8 +86,8 @@ if (isset($_POST['salvar']) && $erro === "") {
         `nomePacote` = '$nomePacote',
         `destino` = '$destino',
         `locaisEmbarque` = '$locaisEmbarque',
-        `dataHoraSaida` = '$dataSaida',
-        `dataHoraRetorno` = '$dataRetorno',
+        `dataSaida` = '$dataSaida',
+        `dataRetorno` = '$dataRetorno',
         `preco` = '$preco',
         `duracaoViagem` = '$duracao',
         `descricaoCurta` = '$descricaoCurta',
@@ -114,12 +116,9 @@ $pacote = mysqli_fetch_array($resultado);
 
 if ($erro !== "") {
     $pacote = array_merge($pacote, $_POST);
-    $pacote['duracaoViagem'] = $_POST['duracao_viagem'] ?? '';
+    $pacote['duracaoViagem'] = duracaoDaViagem($_POST['dataSaida'] ?? '', $_POST['dataRetorno'] ?? '');
     $pacote['qtdParcelas']   = $_POST['parcelas'] ?? '';
 }
-
-$dataSaidaInput   = $pacote['dataHoraSaida'] ? date('Y-m-d\TH:i', strtotime($pacote['dataHoraSaida'])) : '';
-$dataRetornoInput = $pacote['dataHoraRetorno'] ? date('Y-m-d\TH:i', strtotime($pacote['dataHoraRetorno'])) : '';
 
 $duracaoTexto = '';
 if ($pacote['duracaoViagem']) {
@@ -189,17 +188,17 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                                 <input class="form-control" type="text" name="destino"
                                     value="<?= htmlspecialchars($pacote['destino']) ?>" required>
 
-                                <label class="form-label pt-2">Data e Hora de Saída</label>
-                                <input type="datetime-local" class="form-control" id="dataHoraSaida" name="dataHoraSaida"
-                                    value="<?= $dataSaidaInput ?>" required>
+                                <label class="form-label pt-2">Data de Saída</label>
+                                <input type="date" class="form-control" id="dataSaida" name="dataSaida"
+                                    value="<?= htmlspecialchars($pacote['dataSaida']) ?>" required>
 
                                 <label class="py-2">Local de Saída</label>
                                 <input class="form-control" type="text" name="locaisEmbarque"
                                     value="<?= htmlspecialchars($pacote['locaisEmbarque']) ?>" required>
 
-                                <label class="form-label pt-2">Data e Hora de Retorno</label>
-                                <input type="datetime-local" class="form-control" id="dataHoraRetorno" name="dataHoraRetorno"
-                                    value="<?= $dataRetornoInput ?>" required>
+                                <label class="form-label pt-2">Data de Retorno</label>
+                                <input type="date" class="form-control" id="dataRetorno" name="dataRetorno"
+                                    value="<?= htmlspecialchars($pacote['dataRetorno']) ?>" required>
                                 <div id="avisoPeriodo" class="d-none" data-procurar="fretamentos"></div>
 
                                 <label class="form-label pt-2">Duração Estimada</label>
@@ -208,7 +207,6 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
                                         value="<?= htmlspecialchars($duracaoTexto) ?>" placeholder="Calculado automaticamente" readonly>
                                     <span class="input-group-text"><i class="bi bi-clock"></i></span>
                                 </div>
-                                <input type="hidden" name="duracao_viagem" id="duracao_valor" value="<?= htmlspecialchars($pacote['duracaoViagem']) ?>">
 
                                 <label class="form-label pt-2">Valor do pacote</label>
                                 <div class="input-group">
@@ -392,44 +390,21 @@ $midiasIniciais = !empty($pacote['midia']) ? array_values(array_filter(explode('
         </script>
 
         <script>
-            const inputSaida = document.getElementById('dataHoraSaida');
-            const inputRetorno = document.getElementById('dataHoraRetorno');
+            const inputSaida = document.getElementById('dataSaida');
+            const inputRetorno = document.getElementById('dataRetorno');
             const displayDuracao = document.getElementById('duracao_display');
-            const valorDuracao = document.getElementById('duracao_valor');
 
             function calcularDuracao() {
-                if (inputSaida.value && inputRetorno.value) {
-                    const dataSaida = new Date(inputSaida.value);
-                    const dataRetorno = new Date(inputRetorno.value);
+                displayDuracao.value = '';
 
-                    if (dataRetorno > dataSaida) {
-                        const diferencaMilissegundos = dataRetorno - dataSaida;
-                        const diferencaMinutosTotal = Math.round(diferencaMilissegundos / (1000 * 60));
-                        const horasTotal = Math.floor(diferencaMinutosTotal / 60);
-                        const minutos = diferencaMinutosTotal % 60;
-                        const dias = Math.floor(horasTotal / 24);
-                        const horasRestantes = horasTotal % 24;
+                if (!inputSaida.value || !inputRetorno.value) return;
 
-                        let partes = [];
+                const dataSaida = new Date(inputSaida.value + 'T00:00');
+                const dataRetorno = new Date(inputRetorno.value + 'T00:00');
+                const dias = Math.round((dataRetorno - dataSaida) / (1000 * 60 * 60 * 24)) + 1;
 
-                        if (dias > 0) {
-                            partes.push(`${dias} ${dias === 1 ? 'dia' : 'dias'}`);
-                        }
-
-                        if (horasRestantes > 0) {
-                            partes.push(`${horasRestantes} ${horasRestantes === 1 ? 'hora' : 'horas'}`);
-                        }
-
-                        if (dias === 0 && horasRestantes === 0 && minutos > 0) {
-                            partes.push(`${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`);
-                        }
-
-                        displayDuracao.value = partes.join(' e ');
-
-                        const horasTexto = String(horasTotal).padStart(2, '0');
-                        const minutosTexto = String(minutos).padStart(2, '0');
-                        valorDuracao.value = `${horasTexto}:${minutosTexto}:00`;
-                    }
+                if (dias >= 1) {
+                    displayDuracao.value = `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
                 }
             }
 

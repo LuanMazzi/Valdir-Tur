@@ -22,7 +22,7 @@ if ($pacote) {
     $parcelas = (int) $pacote['qtdParcelas'];
     $juros = (float) $pacote['juros'];
     $valorParcela = $parcelas > 1 ? $preco * (1 + $juros / 100) / $parcelas : 0;
-    $jaPassou = $pacote['dataHoraSaida'] && strtotime($pacote['dataHoraSaida']) < time();
+    $jaPassou = $pacote['dataSaida'] < date('Y-m-d');
 }
 ?>
 
@@ -81,9 +81,9 @@ if ($pacote) {
 
                             <div class="mb-2">
                                 <span class="badge rounded-pill bg-primary"><?= htmlspecialchars($pacote['destino']) ?></span>
-                                <?php if ($pacote['dataHoraSaida']): ?>
+                                <?php if ($pacote['dataSaida']): ?>
                                     <span class="badge rounded-pill bg-light text-dark border">
-                                        <?= date('d/m/Y', strtotime($pacote['dataHoraSaida'])) ?>
+                                        <?= date('d/m/Y', strtotime($pacote['dataSaida'])) ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if ($pacote['pacoteParceiro'] !== 'Não'): ?>
@@ -110,14 +110,14 @@ if ($pacote) {
                                     <i class="bi bi-calendar-event text-primary fs-5"></i>
                                     <div>
                                         <div class="small text-secondary">Saída</div>
-                                        <?= $pacote['dataHoraSaida'] ? date('d/m/Y \à\s H:i', strtotime($pacote['dataHoraSaida'])) : 'A definir' ?>
+                                        <?= date('d/m/Y', strtotime($pacote['dataSaida'])) ?>
                                     </div>
                                 </li>
                                 <li class="d-flex gap-3">
                                     <i class="bi bi-calendar-check text-primary fs-5"></i>
                                     <div>
                                         <div class="small text-secondary">Retorno</div>
-                                        <?= $pacote['dataHoraRetorno'] ? date('d/m/Y \à\s H:i', strtotime($pacote['dataHoraRetorno'])) : 'A definir' ?>
+                                        <?= date('d/m/Y', strtotime($pacote['dataRetorno'])) ?>
                                     </div>
                                 </li>
                                 <li class="d-flex gap-3">

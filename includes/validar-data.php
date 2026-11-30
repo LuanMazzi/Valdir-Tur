@@ -1,14 +1,29 @@
 <?php
-function dataNoPassado($dataHora)
+function dataNoPassado($data, $hora = '')
 {
-    if (trim($dataHora) === '') {
+    if (trim($data) === '') {
         return false;
     }
 
     $fuso = new DateTimeZone('America/Sao_Paulo');
 
-    $data  = new DateTime($dataHora, $fuso);
-    $agora = new DateTime('now', $fuso);
+    if (trim($hora) === '') {
+        return new DateTime($data, $fuso) < new DateTime('today', $fuso);
+    }
 
-    return $data < $agora;
+    return new DateTime("$data $hora", $fuso) < new DateTime('now', $fuso);
+}
+
+function duracaoDaViagem($dataSaida, $dataRetorno)
+{
+    $inicio = strtotime($dataSaida);
+    $fim    = strtotime($dataRetorno);
+
+    if (!$inicio || !$fim || $fim < $inicio) {
+        return '00:00:00';
+    }
+
+    $dias = (int) round(($fim - $inicio) / 86400) + 1;
+
+    return sprintf('%02d:00:00', $dias * 24);
 }

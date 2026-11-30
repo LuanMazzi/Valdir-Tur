@@ -29,9 +29,11 @@ if (isset($_POST['salvar'])) {
     $idFuncionario          = mysqli_real_escape_string($conexao, $_POST['idFuncionario'] ?? '');
     $cidadeOrigem           = mysqli_real_escape_string($conexao, $_POST['cidadeOrigem'] ?? '');
     $locaisEmbarque         = mysqli_real_escape_string($conexao, $_POST['locaisEmbarque'] ?? '');
-    $dataHoraSaida          = mysqli_real_escape_string($conexao, $_POST['dataHoraSaida'] ?? '');
+    $dataSaida              = mysqli_real_escape_string($conexao, $_POST['dataSaida'] ?? '');
+    $horaSaida              = mysqli_real_escape_string($conexao, $_POST['horaSaida'] ?? '');
     $destino                = mysqli_real_escape_string($conexao, $_POST['destino'] ?? '');
-    $dataHoraRetorno        = mysqli_real_escape_string($conexao, $_POST['dataHoraRetorno'] ?? '');
+    $dataRetorno            = mysqli_real_escape_string($conexao, $_POST['dataRetorno'] ?? '');
+    $horaRetorno            = mysqli_real_escape_string($conexao, $_POST['horaRetorno'] ?? '');
     $valorCombustivel       = mysqli_real_escape_string($conexao, $_POST['valorCombustivel'] ?? '0');
     $consumoCombustivel     = mysqli_real_escape_string($conexao, $_POST['consumoCombustivel'] ?? '');
     $qtdKm                  = mysqli_real_escape_string($conexao, $_POST['qtdKm'] ?? '0');
@@ -41,20 +43,23 @@ if (isset($_POST['salvar'])) {
     $qtdPassageiros         = mysqli_real_escape_string($conexao, $_POST['qtdPassageiros'] ?? '0');
     $status                 = mysqli_real_escape_string($conexao, $_POST['status'] ?? '');
 
+    $horaSaidaSql   = $horaSaida === '' ? 'NULL' : "'$horaSaida'";
+    $horaRetornoSql = $horaRetorno === '' ? 'NULL' : "'$horaRetorno'";
+
     $sql = "INSERT INTO `tbFretamento` (
-        `idVeiculo`, `idCliente`, `idFuncionario`, `cidadeOrigem`, `locaisEmbarque`, `dataHoraSaida`,
-        `destino`, `dataHoraRetorno`, `valorCombustivel`, `qtdKm`, `valorKm`, `consumoCombustivel`, `preco`, `valorSinal`, `qtdPassageiros`, `status`
+        `idVeiculo`, `idCliente`, `idFuncionario`, `cidadeOrigem`, `locaisEmbarque`, `dataSaida`, `horaSaida`,
+        `destino`, `dataRetorno`, `horaRetorno`, `valorCombustivel`, `qtdKm`, `valorKm`, `consumoCombustivel`, `preco`, `valorSinal`, `qtdPassageiros`, `status`
     ) VALUES (
-        '$idVeiculo', '$idCliente', '$idFuncionario', '$cidadeOrigem', '$locaisEmbarque', '$dataHoraSaida',
-        '$destino', '$dataHoraRetorno', '$valorCombustivel', '$qtdKm', '$valorKm', '$consumoCombustivel', '$preco', '$valorSinal', '$qtdPassageiros', '$status'
+        '$idVeiculo', '$idCliente', '$idFuncionario', '$cidadeOrigem', '$locaisEmbarque', '$dataSaida', $horaSaidaSql,
+        '$destino', '$dataRetorno', $horaRetornoSql, '$valorCombustivel', '$qtdKm', '$valorKm', '$consumoCombustivel', '$preco', '$valorSinal', '$qtdPassageiros', '$status'
     )";
 
     // Antes de gravar, confere se está tudo certo:
     // 1) Se for aprovado, o ônibus precisa estar livre nessas datas
-    $erro = validarAgendaFretamento($conexao, $_POST['idVeiculo'] ?? 0, $_POST['dataHoraSaida'] ?? '', $_POST['dataHoraRetorno'] ?? '', $_POST['status'] ?? '');
+    $erro = validarAgendaFretamento($conexao, $_POST['idVeiculo'] ?? 0, inicioDoPeriodo($dataSaida, $horaSaida), fimDoPeriodo($dataRetorno, $horaRetorno), $_POST['status'] ?? '');
 
     // 2) A saída não pode ser numa data que já passou
-    if ($erro === '' && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
+    if ($erro === '' && dataNoPassado($dataSaida, $horaSaida)) {
         $erro = 'A data de saída não pode estar no passado.';
     }
 
@@ -178,12 +183,20 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <label class="form-label pt-2">Data e Hora de Saída</label>
-                                        <input type="datetime-local" class="form-control" name="dataHoraSaida" value="<?= valor('dataHoraSaida') ?>" required>
+                                        <label class="form-label pt-2">Data de Saída</label>
+                                        <input type="date" class="form-control" name="dataSaida" value="<?= valor('dataSaida') ?>" required>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label pt-2">Data e Hora de Retorno</label>
-                                        <input type="datetime-local" class="form-control" name="dataHoraRetorno" value="<?= valor('dataHoraRetorno') ?>" required>
+                                        <label class="form-label pt-2">Hora de Saída <small class="text-muted">(opcional)</small></label>
+                                        <input type="time" class="form-control" name="horaSaida" value="<?= valor('horaSaida') ?>">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Data de Retorno</label>
+                                        <input type="date" class="form-control" name="dataRetorno" value="<?= valor('dataRetorno') ?>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label pt-2">Hora de Retorno <small class="text-muted">(opcional)</small></label>
+                                        <input type="time" class="form-control" name="horaRetorno" value="<?= valor('horaRetorno') ?>">
                                     </div>
                                 </div>
 
@@ -298,7 +311,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
         <script>
             const campoOrcamento = document.getElementById('gasto');
             const campoSinal = document.getElementById('valorSinal');
-            const campoSaida = document.querySelector('[name="dataHoraSaida"]');
+            const campoSaida = document.querySelector('[name="dataSaida"]');
             const campoStatus = document.getElementById('status');
             const infoSinal = document.getElementById('infoSinal');
             const avisoSinal = document.getElementById('avisoSinal');
@@ -321,7 +334,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                     texto = 'Sinal mínimo sugerido (10%): ' + formatarEmReais(total * 0.10) + ' | Saldo a pagar: ' + formatarEmReais(total - sinal);
 
                     if (campoSaida.value) {
-                        const vespera = new Date(campoSaida.value);
+                        const vespera = new Date(campoSaida.value + 'T00:00');
                         vespera.setDate(vespera.getDate() - 1);
                         texto += ' até ' + vespera.toLocaleDateString('pt-BR');
                     }
@@ -344,7 +357,9 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
             // Pergunta pro disponibilidade-veiculo.php se o veículo está livre nas datas.
             const urlAgenda = 'disponibilidade-veiculo.php';
             const campoVeiculo = document.querySelector('[name="idVeiculo"]');
-            const campoRetorno = document.querySelector('[name="dataHoraRetorno"]');
+            const campoRetorno = document.querySelector('[name="dataRetorno"]');
+            const campoHoraSaida = document.querySelector('[name="horaSaida"]');
+            const campoHoraRetorno = document.querySelector('[name="horaRetorno"]');
             const avisoAgenda = document.getElementById('avisoAgenda');
             const idDoFretamento = document.querySelector('[name="id"]')?.value || 0;
             let respostaAgenda = null;
@@ -387,7 +402,10 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
 
                 if (!campoVeiculo.value || !campoSaida.value || !campoRetorno.value) return;
 
-                if (new Date(campoRetorno.value) <= new Date(campoSaida.value)) {
+                const inicio = campoSaida.value + 'T' + (campoHoraSaida.value || '00:00');
+                const fim = campoRetorno.value + 'T' + (campoHoraRetorno.value || '23:59');
+
+                if (fim <= inicio) {
                     avisoAgenda.className = 'alert alert-warning py-2 mt-2 mb-0';
                     avisoAgenda.textContent = 'A data de retorno deve ser depois da data de saída.';
                     return;
@@ -397,8 +415,10 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 timerAgenda = setTimeout(function () {
                     const parametros = new URLSearchParams({
                         idVeiculo: campoVeiculo.value,
-                        saida: campoSaida.value,
-                        retorno: campoRetorno.value,
+                        dataSaida: campoSaida.value,
+                        horaSaida: campoHoraSaida.value,
+                        dataRetorno: campoRetorno.value,
+                        horaRetorno: campoHoraRetorno.value,
                         ignorar: idDoFretamento
                     });
 
@@ -414,7 +434,7 @@ $resultadoFuncionarios = mysqli_query($conexao, "SELECT * FROM tbFuncionario WHE
                 }, 300);
             }
 
-            [campoVeiculo, campoSaida, campoRetorno].forEach(campo => {
+            [campoVeiculo, campoSaida, campoHoraSaida, campoRetorno, campoHoraRetorno].forEach(campo => {
                 campo.addEventListener('input', verificarAgenda);
                 campo.addEventListener('change', verificarAgenda);
             });

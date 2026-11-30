@@ -2,8 +2,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const aviso = document.getElementById('avisoPeriodo');
     if (!aviso) return;
 
-    const campoSaida = document.querySelector('[name="dataHoraSaida"]');
-    const campoRetorno = document.querySelector('[name="dataHoraRetorno"]');
+    const campos = ['dataSaida', 'horaSaida', 'dataRetorno', 'horaRetorno']
+        .map(nome => document.querySelector(`[name="${nome}"]`))
+        .filter(Boolean);
+    const campoSaida = document.querySelector('[name="dataSaida"]');
+    const campoRetorno = document.querySelector('[name="dataRetorno"]');
     let temporizador = null;
     let numeroConsulta = 0;
 
@@ -16,17 +19,14 @@ document.addEventListener('DOMContentLoaded', function () {
         clearTimeout(temporizador);
         const consulta = ++numeroConsulta;
 
-        if (!campoSaida.value || !campoRetorno.value || new Date(campoRetorno.value) <= new Date(campoSaida.value)) {
+        if (!campoSaida.value || !campoRetorno.value || campoRetorno.value < campoSaida.value) {
             esconderAviso();
             return;
         }
 
         temporizador = setTimeout(function () {
-            const parametros = new URLSearchParams({
-                procurar: aviso.dataset.procurar,
-                saida: campoSaida.value,
-                retorno: campoRetorno.value
-            });
+            const parametros = new URLSearchParams({ procurar: aviso.dataset.procurar });
+            campos.forEach(campo => parametros.append(campo.name, campo.value));
 
             fetch('/ValdirTur/admin/verificar-periodo.php?' + parametros)
                 .then(resposta => resposta.json())
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 300);
     }
 
-    [campoSaida, campoRetorno].forEach(campo => {
+    campos.forEach(campo => {
         campo.addEventListener('input', verificarPeriodo);
         campo.addEventListener('change', verificarPeriodo);
     });

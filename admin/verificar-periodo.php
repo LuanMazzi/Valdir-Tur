@@ -12,8 +12,8 @@ require_once(__DIR__ . '/../includes/agenda.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
-$saida   = $_GET['saida'] ?? '';
-$retorno = $_GET['retorno'] ?? '';
+$saida   = inicioDoPeriodo($_GET['dataSaida'] ?? '', $_GET['horaSaida'] ?? '');
+$retorno = fimDoPeriodo($_GET['dataRetorno'] ?? '', $_GET['horaRetorno'] ?? '');
 
 if (($_GET['procurar'] ?? '') === 'fretamentos') {
     $mensagem = mensagemFretamentosNoPeriodo(buscarFretamentosNoPeriodo($conexao, $saida, $retorno));

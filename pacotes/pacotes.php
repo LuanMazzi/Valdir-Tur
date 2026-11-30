@@ -17,7 +17,7 @@ $totalPaginas = max(1, (int) ceil($total / $porPagina));
 $pagina = min($pagina, $totalPaginas);
 $inicio = ($pagina - 1) * $porPagina;
 
-$sql = "SELECT * FROM tbpacote $where ORDER BY dataHoraSaida ASC LIMIT $inicio, $porPagina";
+$sql = "SELECT * FROM tbpacote $where ORDER BY dataSaida ASC LIMIT $inicio, $porPagina";
 $resultado = mysqli_query($conexao, $sql);
 
 function linkPagina($numero, $busca)
@@ -64,9 +64,9 @@ function linkPagina($numero, $busca)
                             <p class="lead"><?= htmlspecialchars($pacote['descricaoCurta']) ?></p>
 
                             <span class="badge rounded-pill bg-primary"><?= htmlspecialchars($pacote['destino']) ?></span>
-                            <?php if ($pacote['dataHoraSaida']): ?>
+                            <?php if ($pacote['dataSaida']): ?>
                                 <span class="badge rounded-pill bg-light text-dark border">
-                                    <?= date('d/m/Y', strtotime($pacote['dataHoraSaida'])) ?>
+                                    <?= date('d/m/Y', strtotime($pacote['dataSaida'])) ?>
                                 </span>
                             <?php endif; ?>
                             <?php if ($pacote['pacoteParceiro'] !== 'Não'): ?>

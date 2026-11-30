@@ -20,8 +20,10 @@ if (isset($_GET['sucesso'])) {
     $mensagem = "<div class='alert alert-success'>Pacote cadastrado com sucesso!</div>";
 }
 
-if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
+if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataSaida'] ?? '')) {
     $mensagem = "<div class='alert alert-danger'>A data de saída não pode estar no passado.</div>";
+} elseif (isset($_POST["salvar"]) && ($_POST['dataRetorno'] ?? '') < ($_POST['dataSaida'] ?? '')) {
+    $mensagem = "<div class='alert alert-danger'>A data de retorno não pode ser antes da data de saída.</div>";
 } elseif (isset($_POST["salvar"])) {
     $diretorio = __DIR__ . '/../../assets/uploads/';
 
@@ -50,10 +52,10 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
     $nomePacote       = mysqli_real_escape_string($conexao, $_POST['nomePacote'] ?? '');
     $destino          = mysqli_real_escape_string($conexao, $_POST['destino'] ?? '');
     $locaisEmbarque   = mysqli_real_escape_string($conexao, $_POST['locaisEmbarque'] ?? '');
-    $dataSaida        = mysqli_real_escape_string($conexao, $_POST['dataHoraSaida'] ?? '');
-    $dataRetorno      = mysqli_real_escape_string($conexao, $_POST['dataHoraRetorno'] ?? '');
+    $dataSaida        = mysqli_real_escape_string($conexao, $_POST['dataSaida'] ?? '');
+    $dataRetorno      = mysqli_real_escape_string($conexao, $_POST['dataRetorno'] ?? '');
     $preco            = mysqli_real_escape_string($conexao, $_POST['preco'] ?? '');
-    $duracao          = mysqli_real_escape_string($conexao, ($_POST['duracao_viagem'] ?? '') !== '' ? $_POST['duracao_viagem'] : '00:00:00');
+    $duracao          = duracaoDaViagem($dataSaida, $dataRetorno);
     $descricaoCurta   = mysqli_real_escape_string($conexao, $_POST['descricaoCurta'] ?? '');
     $descricaoLonga   = mysqli_real_escape_string($conexao, $_POST['descricaoLonga'] ?? '');
     $vagasDisponiveis = mysqli_real_escape_string($conexao, $_POST['vagasDisponiveis'] ?? '');
@@ -63,7 +65,7 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
     $parcelas         = (int) (($_POST['parcelas'] ?? '') !== '' ? $_POST['parcelas'] : 1);
 
     $sql = "INSERT INTO `tbpacote` (
-        `nomePacote`, `destino`, `locaisEmbarque`, `dataHoraSaida`, `dataHoraRetorno`,
+        `nomePacote`, `destino`, `locaisEmbarque`, `dataSaida`, `dataRetorno`,
         `preco`, `duracaoViagem`, `descricaoCurta`, `descricaoLonga`, `vagasDisponiveis`, `pacoteParceiro`, `midia`, `status`, `juros`, `qtdParcelas`
     ) VALUES (
         '$nomePacote', '$destino', '$locaisEmbarque', '$dataSaida', '$dataRetorno',
@@ -129,11 +131,11 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                                 <label class="py-2">Local(is) de Embarque</label>
                                 <input class="form-control" type="text" name="locaisEmbarque" value="<?= valor('locaisEmbarque') ?>" placeholder="Local(is) de Embarque" required>
 
-                                <label class="form-label pt-2">Data e Hora de Saída</label>
-                                <input type="datetime-local" class="form-control" id="dataHoraSaida" name="dataHoraSaida" value="<?= valor('dataHoraSaida') ?>" required>
+                                <label class="form-label pt-2">Data de Saída</label>
+                                <input type="date" class="form-control" id="dataSaida" name="dataSaida" value="<?= valor('dataSaida') ?>" required>
 
-                                <label class="form-label pt-2">Data e Hora de Retorno</label>
-                                <input type="datetime-local" class="form-control" id="dataHoraRetorno" name="dataHoraRetorno" value="<?= valor('dataHoraRetorno') ?>" required>
+                                <label class="form-label pt-2">Data de Retorno</label>
+                                <input type="date" class="form-control" id="dataRetorno" name="dataRetorno" value="<?= valor('dataRetorno') ?>" required>
                                 <div id="avisoPeriodo" class="d-none" data-procurar="fretamentos"></div>
 
                                 <label class="form-label pt-2">Duração Estimada</label>
@@ -141,7 +143,6 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
                                     <input type="text" class="form-control bg-light" id="duracao_display" placeholder="Calculado automaticamente" readonly>
                                     <span class="input-group-text"><i class="bi bi-clock"></i></span>
                                 </div>
-                                <input type="hidden" name="duracao_viagem" id="duracao_valor">
 
                                 <label class="form-label pt-2">Valor do pacote</label>
                                 <div class="input-group">
@@ -279,44 +280,21 @@ if (isset($_POST["salvar"]) && dataNoPassado($_POST['dataHoraSaida'] ?? '')) {
         </script>
 
         <script>
-            const inputSaida = document.getElementById('dataHoraSaida');
-            const inputRetorno = document.getElementById('dataHoraRetorno');
+            const inputSaida = document.getElementById('dataSaida');
+            const inputRetorno = document.getElementById('dataRetorno');
             const displayDuracao = document.getElementById('duracao_display');
-            const valorDuracao = document.getElementById('duracao_valor');
 
             function calcularDuracao() {
-                if (inputSaida.value && inputRetorno.value) {
-                    const dataSaida = new Date(inputSaida.value);
-                    const dataRetorno = new Date(inputRetorno.value);
+                displayDuracao.value = '';
 
-                    if (dataRetorno > dataSaida) {
-                        const diferencaMilissegundos = dataRetorno - dataSaida;
-                        const diferencaMinutosTotal = Math.round(diferencaMilissegundos / (1000 * 60));
-                        const horasTotal = Math.floor(diferencaMinutosTotal / 60);
-                        const minutos = diferencaMinutosTotal % 60;
-                        const dias = Math.floor(horasTotal / 24);
-                        const horasRestantes = horasTotal % 24;
+                if (!inputSaida.value || !inputRetorno.value) return;
 
-                        let partes = [];
+                const dataSaida = new Date(inputSaida.value + 'T00:00');
+                const dataRetorno = new Date(inputRetorno.value + 'T00:00');
+                const dias = Math.round((dataRetorno - dataSaida) / (1000 * 60 * 60 * 24)) + 1;
 
-                        if (dias > 0) {
-                            partes.push(`${dias} ${dias === 1 ? 'dia' : 'dias'}`);
-                        }
-
-                        if (horasRestantes > 0) {
-                            partes.push(`${horasRestantes} ${horasRestantes === 1 ? 'hora' : 'horas'}`);
-                        }
-
-                        if (dias === 0 && horasRestantes === 0 && minutos > 0) {
-                            partes.push(`${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`);
-                        }
-
-                        displayDuracao.value = partes.join(' e ');
-
-                        const horasTexto = String(horasTotal).padStart(2, '0');
-                        const minutosTexto = String(minutos).padStart(2, '0');
-                        valorDuracao.value = `${horasTexto}:${minutosTexto}:00`;
-                    }
+                if (dias >= 1) {
+                    displayDuracao.value = `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
                 }
             }
 

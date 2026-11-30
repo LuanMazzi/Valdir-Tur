@@ -14,10 +14,15 @@ require_once(__DIR__ . '/../includes/validar-data.php');
 header('Content-Type: application/json; charset=utf-8');
 
 // Saída no passado já dá aviso. Mas, na edição, se a data for a mesma que já estava salva, deixa passar
-$saida      = $_GET['saida'] ?? '';
-$saidaSalva = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataHoraSaida FROM tbFretamento WHERE idFretamento = " . (int) ($_GET['ignorar'] ?? 0)))['dataHoraSaida'] ?? '';
+$dataSaida   = $_GET['dataSaida'] ?? '';
+$horaSaida   = $_GET['horaSaida'] ?? '';
+$dataRetorno = $_GET['dataRetorno'] ?? '';
+$horaRetorno = $_GET['horaRetorno'] ?? '';
 
-if (strtotime($saida) !== strtotime($saidaSalva) && dataNoPassado($saida)) {
+$salvo = mysqli_fetch_assoc(mysqli_query($conexao, "SELECT dataSaida, horaSaida FROM tbFretamento WHERE idFretamento = " . (int) ($_GET['ignorar'] ?? 0)));
+$saidaMudou = !$salvo || strtotime(inicioDoPeriodo($dataSaida, $horaSaida)) !== strtotime(inicioDoPeriodo($salvo['dataSaida'], $salvo['horaSaida']));
+
+if ($saidaMudou && dataNoPassado($dataSaida, $horaSaida)) {
     echo json_encode(['passado' => true, 'mensagem' => 'A data de saída não pode estar no passado.']);
     exit;
 }
@@ -25,8 +30,8 @@ if (strtotime($saida) !== strtotime($saidaSalva) && dataNoPassado($saida)) {
 $conflito = buscarConflitoAgenda(
     $conexao,
     $_GET['idVeiculo'] ?? 0,
-    $_GET['saida'] ?? '',
-    $_GET['retorno'] ?? '',
+    inicioDoPeriodo($dataSaida, $horaSaida),
+    fimDoPeriodo($dataRetorno, $horaRetorno),
     $_GET['ignorar'] ?? 0
 );
 

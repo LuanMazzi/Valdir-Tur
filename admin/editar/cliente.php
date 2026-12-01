@@ -67,6 +67,9 @@ if (isset($_POST["salvar"])) {
     } elseif (($_POST['dataNascimento'] ?? '') !== '' && !dataNascimentoValida($_POST['dataNascimento'])) {
         $mensagem = "<div class='alert alert-danger'>Data de nascimento inválida. Confira o dia, o mês e o ano.</div>";
         $deuErro = true;
+    } elseif (($_POST['tipoCliente'] ?? '') === 'PF' && ($_POST['dataNascimento'] ?? '') !== '' && !maiorDeIdade($_POST['dataNascimento'])) {
+        $mensagem = "<div class='alert alert-danger'>O cliente precisa ter 18 anos ou mais. Confira a data de nascimento.</div>";
+        $deuErro = true;
     } elseif ($CPF !== '' && !validarCPF($_POST['CPF'])) {
         $mensagem = "<div class='alert alert-danger'>CPF inválido.</div>";
         $deuErro = true;
@@ -142,7 +145,7 @@ $ufs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 
                                 <input class="form-control" type="text" name="sobrenome" value="<?= htmlspecialchars($cliente['sobrenome']) ?>">
 
                                 <label class="py-2">Data de nascimento</label>
-                                <input type="date" class="form-control" id="dataNascimento" name="dataNascimento" min="1900-01-01" max="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($cliente['dataNascimento']) ?>">
+                                <input type="date" class="form-control" id="dataNascimento" name="dataNascimento" min="1900-01-01" max="<?= date('Y-m-d', strtotime('-18 years')) ?>" value="<?= htmlspecialchars($cliente['dataNascimento']) ?>">
 
                                 <label class="py-2">CPF</label>
                                 <input class="form-control" type="text" name="CPF" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" value="<?= htmlspecialchars($cliente['CPF'] ?? '') ?>">

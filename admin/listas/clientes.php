@@ -108,6 +108,7 @@ $resultado = mysqli_query($conexao, $sql);
                                                 <th scope="col">Tipo</th>
                                                 <th scope="col">Nome</th>
                                                 <th scope="col">Email</th>
+                                                <th scope="col">Status</th>
                                                 <th scope="col">Ações</th>
                                             </tr>
                                         </thead>
@@ -118,6 +119,8 @@ $resultado = mysqli_query($conexao, $sql);
                                                     <td><?= $linha['tipoCliente'] === 'PJ' ? 'Pessoa Jurídica' : 'Pessoa Física' ?></td>
                                                     <td><?= htmlspecialchars($linha['nome']) ?></td>
                                                     <td><?= htmlspecialchars($linha['email']) ?></td>
+                                                    <td><?= htmlspecialchars($linha['status']) ?></td>
+
                                                     <td class="text-nowrap">
                                                         <a href="../editar/cliente.php?id=<?= $linha['idCliente'] ?>" class="text-decoration-none">
                                                             <button type="button" class="btn btn-warning"><i class="bi bi-pencil-square"></i></button>

@@ -11,6 +11,7 @@ require_once(__DIR__ . '/../../config/conexao.php');
 require_once(__DIR__ . '/../../includes/validar-cpf.php');
 require_once(__DIR__ . '/../../includes/validar-contato.php');
 require_once(__DIR__ . '/../../includes/validar-cnpj.php');
+require_once(__DIR__ . '/../../includes/validar-idade.php');
 
 $mensagem = "";
 if (isset($_GET['sucesso'])) {
@@ -62,6 +63,9 @@ if (isset($_POST["salvar"])) {
         $deuErro = true;
     } elseif (!validarCEP($_POST['CEP'] ?? '')) {
         $mensagem = "<div class='alert alert-danger'>CEP inválido. Use o formato 00000-000.</div>";
+        $deuErro = true;
+    } elseif (($_POST['dataNascimento'] ?? '') !== '' && !dataNascimentoValida($_POST['dataNascimento'])) {
+        $mensagem = "<div class='alert alert-danger'>Data de nascimento inválida. Confira o dia, o mês e o ano.</div>";
         $deuErro = true;
     } elseif ($CPF !== '' && !validarCPF($_POST['CPF'])) {
         $mensagem = "<div class='alert alert-danger'>CPF inválido.</div>";
@@ -138,7 +142,7 @@ $ufs = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 
                                 <input class="form-control" type="text" name="sobrenome" value="<?= htmlspecialchars($cliente['sobrenome']) ?>">
 
                                 <label class="py-2">Data de nascimento</label>
-                                <input type="date" class="form-control" id="dataNascimento" name="dataNascimento" value="<?= htmlspecialchars($cliente['dataNascimento']) ?>">
+                                <input type="date" class="form-control" id="dataNascimento" name="dataNascimento" min="1900-01-01" max="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($cliente['dataNascimento']) ?>">
 
                                 <label class="py-2">CPF</label>
                                 <input class="form-control" type="text" name="CPF" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" value="<?= htmlspecialchars($cliente['CPF'] ?? '') ?>">

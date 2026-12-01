@@ -68,6 +68,8 @@ if (isset($_POST['salvar'])) {
         $erro = "CEP inválido. Use o formato 00000-000.";
     } elseif (!validarCPF($_POST['CPF'] ?? '')) {
         $erro = "CPF inválido.";
+    } elseif (!dataNascimentoValida($_POST['dataNascimento'] ?? '')) {
+        $erro = "Data de nascimento inválida. Confira o dia, o mês e o ano.";
     } elseif (!maiorDeIdade($_POST['dataNascimento'] ?? '')) {
         $erro = "O funcionário precisa ter 18 anos ou mais. Confira a data de nascimento.";
     } elseif ($senhaPost !== ($_POST['confirmarSenha'] ?? '')) {
@@ -142,7 +144,7 @@ $funcoes = ['Motorista', 'Agente de Viagens', 'Mecânico', 'Vendedor'];
 
                                 <label class="py-2">Data de nascimento</label>
                                 <input type="date" class="form-control" id="dataNascimento" name="dataNascimento"
-                                    max="<?= date('Y-m-d', strtotime('-18 years')) ?>" value="<?= htmlspecialchars($funcionario['dataNascimento']) ?>" required>
+                                    min="1900-01-01" max="<?= date('Y-m-d', strtotime('-18 years')) ?>" value="<?= htmlspecialchars($funcionario['dataNascimento']) ?>" required>
                                 <small class="text-muted">Idade mínima: 18 anos</small>
 
                                 <div class="col-auto">

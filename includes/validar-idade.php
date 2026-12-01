@@ -15,3 +15,14 @@ function maiorDeIdade($dataNascimento, $idadeMinima = 18, $hoje = 'today')
 
     return $nascimento->diff($hoje)->y >= $idadeMinima;
 }
+
+function dataNascimentoValida($dataNascimento, $anoMinimo = 1900)
+{
+    $nascimento = DateTime::createFromFormat('!Y-m-d', $dataNascimento);
+
+    if (!$nascimento || $nascimento->format('Y-m-d') !== $dataNascimento) {
+        return false;
+    }
+
+    return (int) $nascimento->format('Y') >= $anoMinimo && $nascimento <= new DateTime('today');
+}

@@ -8,6 +8,7 @@ if (!isset($_SESSION['admin'])) {
 
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
+require_once(__DIR__ . '/../../includes/validar-veiculo.php');
 
 function valor($campo)
 {
@@ -48,11 +49,13 @@ if (isset($_POST['salvar'])) {
         $capacidadePrimeiroAndar = $capacidadeSegundoAndar = $leitoPrimeiroAndar = $leitoSegundoAndar = '';
     }
 
+    $erro = validarNumerosVeiculo($capacidadeTotal, $ano, $capacidadePrimeiroAndar, $capacidadeSegundoAndar);
+
     $extensoesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'mov', 'avi', 'webm'];
     $nomesMidia = [];
     $diretorio  = __DIR__ . '/../../assets/uploads/';
 
-    if (isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
+    if ($erro === "" && isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
         foreach ($_FILES['midia']['name'] as $posicao => $nomeOriginal) {
             if ($_FILES['midia']['error'][$posicao] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
                 continue;
@@ -177,7 +180,7 @@ if (isset($_POST['salvar'])) {
                                     <div class="col-auto">
                                         <label class="d-block py-2">Capacidade total</label>
                                         <input style="width: 100px;" placeholder="Cap." class="form-control" type="number"
-                                            name="capacidadeTotal" value="<?= valor('capacidadeTotal') ?>" required>
+                                            name="capacidadeTotal" value="<?= valor('capacidadeTotal') ?>" min="1" step="1" required>
                                     </div>
 
                                     <div class="col-auto <?= $doisAndares ? 'd-none' : '' ?>" id="blocoTipoLeito">
@@ -193,7 +196,7 @@ if (isset($_POST['salvar'])) {
 
                                     <div class="col-auto">
                                         <label class="d-block py-2">Ano</label>
-                                        <input style="width: 100px;" class="form-control" type="number" name="ano" value="<?= valor('ano') ?>"
+                                        <input style="width: 100px;" class="form-control" type="number" name="ano" value="<?= valor('ano') ?>" min="1950" max="<?= date('Y') + 1 ?>" step="1"
                                             placeholder="2020" required>
                                     </div>
 
@@ -216,7 +219,7 @@ if (isset($_POST['salvar'])) {
                                         <small class="text-muted">1º Andar</small>
                                         <div class="d-flex gap-2 mt-2">
                                             <input style="width: 100px;" class="form-control" type="number"
-                                                name="capacidadePrimeiroAndar" value="<?= valor('capacidadePrimeiroAndar') ?>" placeholder="Cap.">
+                                                name="capacidadePrimeiroAndar" value="<?= valor('capacidadePrimeiroAndar') ?>" min="1" step="1" placeholder="Cap.">
                                             <select class="form-select" name="leitoPrimeiroAndar">
                                                 <option value="" selected disabled>Leito 1º andar</option>
                                                 <option value="Convencional" <?= selecionado('leitoPrimeiroAndar', 'Convencional') ?>>Convencional</option>
@@ -231,7 +234,7 @@ if (isset($_POST['salvar'])) {
                                         <small class="text-muted">2º Andar</small>
                                         <div class="d-flex gap-2 mt-2">
                                             <input style="width: 100px;" class="form-control" type="number"
-                                                name="capacidadeSegundoAndar" value="<?= valor('capacidadeSegundoAndar') ?>" placeholder="Cap.">
+                                                name="capacidadeSegundoAndar" value="<?= valor('capacidadeSegundoAndar') ?>" min="1" step="1" placeholder="Cap.">
                                             <select class="form-select" name="leitoSegundoAndar">
                                                 <option value="" selected disabled>Leito 2º andar</option>
                                                 <option value="Convencional" <?= selecionado('leitoSegundoAndar', 'Convencional') ?>>Convencional</option>

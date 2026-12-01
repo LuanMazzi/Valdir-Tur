@@ -8,6 +8,7 @@ if (!isset($_SESSION['admin'])) {
 
 require_once(__DIR__ . '/../../config/config.php');
 require_once(__DIR__ . '/../../config/conexao.php');
+require_once(__DIR__ . '/../../includes/validar-veiculo.php');
 
 $erro = "";
 $sucesso = isset($_GET['sucesso']);
@@ -36,6 +37,8 @@ if (isset($_POST['salvar'])) {
         $capacidadePrimeiroAndar = $capacidadeSegundoAndar = $leitoPrimeiroAndar = $leitoSegundoAndar = '';
     }
 
+    $erro = validarNumerosVeiculo($capacidadeTotal, $ano, $capacidadePrimeiroAndar, $capacidadeSegundoAndar);
+
     $midiasMantidas = isset($_POST['midias_existentes']) && is_array($_POST['midias_existentes'])
         ? array_filter(array_map('basename', $_POST['midias_existentes']))
         : [];
@@ -44,7 +47,7 @@ if (isset($_POST['salvar'])) {
     $nomesMidia = [];
     $diretorio = __DIR__ . '/../../assets/uploads/';
 
-    if (isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
+    if ($erro === "" && isset($_FILES['midia']) && is_array($_FILES['midia']['name'])) {
         foreach ($_FILES['midia']['name'] as $posicao => $nomeOriginal) {
             if ($_FILES['midia']['error'][$posicao] !== UPLOAD_ERR_OK || $nomeOriginal === '') {
                 continue;
@@ -196,7 +199,7 @@ $midiasIniciais = !empty($veiculo['midia'])
 
                                     <div class="col-auto">
                                         <label class="d-block py-2">Capacidade total</label>
-                                        <input style="width: 100px;" class="form-control" type="number" name="capacidadeTotal" value="<?= htmlspecialchars($veiculo['capacidadeTotal'] ?? '') ?>" required>
+                                        <input style="width: 100px;" class="form-control" type="number" name="capacidadeTotal" value="<?= htmlspecialchars($veiculo['capacidadeTotal'] ?? '') ?>" min="1" step="1" required>
                                     </div>
 
                                     <div class="col-auto <?= $doisAndares ? 'd-none' : '' ?>" id="blocoTipoLeito">
@@ -212,7 +215,7 @@ $midiasIniciais = !empty($veiculo['midia'])
 
                                     <div class="col-auto">
                                         <label class="d-block py-2">Ano</label>
-                                        <input style="width: 100px;" class="form-control" type="number" name="ano" value="<?= htmlspecialchars($veiculo['ano'] ?? '') ?>" required>
+                                        <input style="width: 100px;" class="form-control" type="number" name="ano" value="<?= htmlspecialchars($veiculo['ano'] ?? '') ?>" min="1950" max="<?= date('Y') + 1 ?>" step="1" required>
                                     </div>
 
                                     <div class="col-auto">
@@ -233,7 +236,7 @@ $midiasIniciais = !empty($veiculo['midia'])
                                     <div class="col-md-6 border-end">
                                         <small class="text-muted">1º Andar</small>
                                         <div class="d-flex gap-2 mt-2">
-                                            <input style="width: 100px;" class="form-control" type="number" name="capacidadePrimeiroAndar" value="<?= htmlspecialchars($veiculo['capacidadePrimeiroAndar'] ?? '') ?>" placeholder="Cap.">
+                                            <input style="width: 100px;" class="form-control" type="number" name="capacidadePrimeiroAndar" value="<?= htmlspecialchars($veiculo['capacidadePrimeiroAndar'] ?? '') ?>" min="1" step="1" placeholder="Cap.">
                                             <select class="form-select" name="leitoPrimeiroAndar">
                                                 <option value="" <?= empty($veiculo['leitoPrimeiroAndar']) ? 'selected' : '' ?>>Leito 1º andar</option>
                                                 <option value="Convencional" <?= ($veiculo['leitoPrimeiroAndar'] ?? '') === 'Convencional' ? 'selected' : '' ?>>Convencional</option>
@@ -247,7 +250,7 @@ $midiasIniciais = !empty($veiculo['midia'])
                                     <div class="col-md-6">
                                         <small class="text-muted">2º Andar</small>
                                         <div class="d-flex gap-2 mt-2">
-                                            <input style="width: 100px;" class="form-control" type="number" name="capacidadeSegundoAndar" value="<?= htmlspecialchars($veiculo['capacidadeSegundoAndar'] ?? '') ?>" placeholder="Cap.">
+                                            <input style="width: 100px;" class="form-control" type="number" name="capacidadeSegundoAndar" value="<?= htmlspecialchars($veiculo['capacidadeSegundoAndar'] ?? '') ?>" min="1" step="1" placeholder="Cap.">
                                             <select class="form-select" name="leitoSegundoAndar">
                                                 <option value="" <?= empty($veiculo['leitoSegundoAndar']) ? 'selected' : '' ?>>Leito 2º andar</option>
                                                 <option value="Convencional" <?= ($veiculo['leitoSegundoAndar'] ?? '') === 'Convencional' ? 'selected' : '' ?>>Convencional</option>
